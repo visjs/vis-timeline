@@ -190,6 +190,26 @@ describe("Timeline ItemSet", () => {
       );
       assert.ok(itemset.items["a-second"].top < itemset.items["a-first"].top);
     });
+
+    it("should keep the stacked band height when redrawing unchanged bookings", () => {
+      const itemset = createItemSet();
+      itemset.redraw();
+      const band = itemset.items["a-band"].dom.box;
+      const bookings = itemset.getItems();
+      const secondBooking = bookings.get("a-second");
+      const stackedHeight = parseFloat(band.style.height);
+      bookings.remove(secondBooking.id);
+      assert.ok(parseFloat(band.style.height) < stackedHeight);
+      bookings.add(secondBooking);
+      assert.equal(parseFloat(band.style.height), stackedHeight);
+
+      itemset.redraw();
+      assert.equal(
+        parseFloat(band.style.height),
+        stackedHeight,
+        "the background band must still cover both booking rows",
+      );
+    });
   });
 
   describe("adding items in the visible range", () => {

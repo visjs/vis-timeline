@@ -27,7 +27,13 @@
       team’s two bookings overlap in time, and the custom order stacks the
       higher-priority booking first.
     </p>
+    <p>
+      Select “Pan one hour”, then “Redraw bookings”. The shaded band for each
+      team should still cover both booking rows.
+    </p>
     <button id="show-january">Show January bookings</button>
+    <button id="pan">Pan one hour</button>
+    <button id="redraw">Redraw bookings</button>
     <div id="visualization"></div>
     <script>
       const groups = [
@@ -92,6 +98,14 @@
       document.getElementById("show-january").onclick = () => {
         timeline.setWindow("2026-01-04", "2026-01-11", { animation: false });
       };
+      document.getElementById("pan").onclick = () => {
+        const { start, end } = timeline.getWindow();
+        const hour = 60 * 60 * 1000;
+        timeline.setWindow(start.getTime() + hour, end.getTime() + hour, {
+          animation: false,
+        });
+      };
+      document.getElementById("redraw").onclick = () => timeline.redraw();
     </script>
   </body>
 </html>
