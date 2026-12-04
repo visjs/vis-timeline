@@ -20,7 +20,7 @@
   <body>
     <p>
       It's possible to hide (recurring) periods from the Timeline. The following
-      example hides weekends and nights.
+      example hides weekends and nights and shows one column per working day.
     </p>
     <div id="visualization"></div>
     <script type="text/javascript">
@@ -54,6 +54,7 @@
         ],
         start: "2014-04-17",
         end: "2014-05-01",
+        timeAxis: { scale: "day", step: 1 },
         height: "200px",
         editable: true,
       };
