@@ -161,6 +161,37 @@ describe("TimeStep", () => {
     );
   });
 
+  for (const { step, hour, beforeMidnight } of [
+    { step: 1, hour: 23, beforeMidnight: ["vis-h23", "vis-odd"] },
+    { step: 4, hour: 20, beforeMidnight: ["vis-h20-h24", "vis-odd"] },
+  ]) {
+    it(`should tag ${step}-hour columns with the weekday of each tick`, () => {
+      const timestep = new TimeStep(
+        new Date(2017, 3, 1, hour),
+        new Date(2017, 3, 2, step),
+        undefined,
+        undefined,
+        { moment: (date) => moment(date).locale("fr") },
+      );
+      timestep.setScale({ scale: "hour", step });
+      timestep.start();
+
+      let classes = timestep.getClassName().split(" ");
+      assert.ok(classes.includes("vis-saturday"));
+      for (const className of beforeMidnight) {
+        assert.ok(classes.includes(className));
+      }
+
+      timestep.next();
+
+      classes = timestep.getClassName().split(" ");
+      assert.ok(classes.includes("vis-sunday"));
+      assert.ok(!classes.includes("vis-saturday"));
+      assert.ok(classes.includes(step === 1 ? "vis-h0" : "vis-h0-h4"));
+      assert.strictEqual(timestep.getCurrent().locale(), "fr");
+    });
+  }
+
   it("should not tag a 2-day (day/step-2) column with a weekday class", () => {
     const timestep = new TimeStep(new Date(2017, 3, 1), new Date(2017, 3, 30));
     timestep.setScale({ scale: "day", step: 2 });
