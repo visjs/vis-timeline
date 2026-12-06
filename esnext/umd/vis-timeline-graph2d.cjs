@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-03T22:57:43.975Z
+ * @date    2026-12-06T15:40:41.838Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -9670,11 +9670,12 @@ class TimeStep {
 
   /**
    * get class name
+   * @param {Date|Moment} [date=this.current] date used to calculate classes
    * @return {string} class name
    */
-  getClassName() {
+  getClassName(date) {
     const _moment = this.moment;
-    const m = this.moment(this.current);
+    const m = this.moment(date ?? this.current);
     const current = m.locale ? m.locale("en") : m.lang("en"); // old versions of moment have .lang() function
     const step = this.step;
     const classNames = [];
@@ -9752,6 +9753,7 @@ class TimeStep {
         );
         classNames.push(today(current));
         classNames.push(even(current.hours()));
+        classNames.push(`vis-${current.format("dddd").toLowerCase()}`);
         break;
       case "weekday":
         classNames.push(`vis-${current.format("dddd").toLowerCase()}`);
@@ -14807,6 +14809,7 @@ class TimeAxis extends Component {
     let count = 0;
     const MAX = 1000;
     let className;
+    let leftClassName;
 
     step.start();
     next = step.getCurrent();
@@ -14826,6 +14829,9 @@ class TimeAxis extends Component {
 
       prevWidth = width;
       width = xNext - x;
+      if (leftClassName == undefined && xNext > 0) {
+        leftClassName = className;
+      }
       switch (step.scale) {
         case "week":
           showMinorGrid = true;
@@ -14886,7 +14892,31 @@ class TimeAxis extends Component {
         leftText.length * (this.props.majorCharWidth || 10) + 10;
 
       if (xFirstMajorLabel == undefined || widthText < xFirstMajorLabel) {
-        this._repaintMajorText(0, leftText, orientation, className);
+        const dateClassName = step.getClassName(leftTime);
+        const groupedClassNames = (leftClassName || className)
+          .split(" ")
+          .filter(
+            (name) =>
+              name.startsWith("vis-h") ||
+              name === "vis-even" ||
+              name === "vis-odd",
+          );
+        this._repaintMajorText(
+          0,
+          leftText,
+          orientation,
+          [
+            ...dateClassName
+              .split(" ")
+              .filter(
+                (name) =>
+                  !name.startsWith("vis-h") &&
+                  name !== "vis-even" &&
+                  name !== "vis-odd",
+              ),
+            ...groupedClassNames,
+          ].join(" "),
+        );
       }
     }
 

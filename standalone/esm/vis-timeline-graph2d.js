@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-03T22:57:43.975Z
+ * @date    2026-12-06T15:40:41.838Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -37371,12 +37371,13 @@ class TimeStep {
 
   /**
    * get class name
+   * @param {Date|Moment} [date=this.current] date used to calculate classes
    * @return {string} class name
    */
-  getClassName() {
+  getClassName(date) {
     var _context;
     const _moment = this.moment;
-    const m = this.moment(this.current);
+    const m = this.moment(date !== null && date !== void 0 ? date : this.current);
     const current = m.locale ? m.locale("en") : m.lang("en"); // old versions of moment have .lang() function
     const step = this.step;
     const classNames = [];
@@ -37451,6 +37452,7 @@ class TimeStep {
         classNames.push(_concatInstanceProperty(_context = "vis-h".concat(current.hours())).call(_context, this.step == 4 ? "-h" + (current.hours() + 4) : ""));
         classNames.push(today(current));
         classNames.push(even(current.hours()));
+        classNames.push("vis-".concat(current.format("dddd").toLowerCase()));
         break;
       case "weekday":
         classNames.push("vis-".concat(current.format("dddd").toLowerCase()));
@@ -41658,6 +41660,104 @@ LineGraph.prototype._convertYcoordinates = function (datapoints, group) {
   group.setZeroPosition(Math.min(svgHeight, axis.convertValue(0)));
 };
 
+var es_string_startsWith = {};
+
+var hasRequiredEs_string_startsWith;
+
+function requireEs_string_startsWith () {
+	if (hasRequiredEs_string_startsWith) return es_string_startsWith;
+	hasRequiredEs_string_startsWith = 1;
+	var $ = /*@__PURE__*/ require_export();
+	var uncurryThis = /*@__PURE__*/ requireFunctionUncurryThisClause();
+	var getOwnPropertyDescriptor = /*@__PURE__*/ requireObjectGetOwnPropertyDescriptor().f;
+	var toLength = /*@__PURE__*/ requireToLength();
+	var toString = /*@__PURE__*/ requireToString();
+	var notARegExp = /*@__PURE__*/ requireNotARegexp();
+	var requireObjectCoercible = /*@__PURE__*/ requireRequireObjectCoercible();
+	var correctIsRegExpLogic = /*@__PURE__*/ requireCorrectIsRegexpLogic();
+	var IS_PURE = /*@__PURE__*/ requireIsPure();
+
+	var stringSlice = uncurryThis(''.slice);
+	var min = Math.min;
+
+	var CORRECT_IS_REGEXP_LOGIC = correctIsRegExpLogic('startsWith');
+	// https://github.com/zloirock/core-js/pull/702
+	var MDN_POLYFILL_BUG = !IS_PURE && !CORRECT_IS_REGEXP_LOGIC && !!function () {
+	  var descriptor = getOwnPropertyDescriptor(String.prototype, 'startsWith');
+	  return descriptor && !descriptor.writable;
+	}();
+
+	// `String.prototype.startsWith` method
+	// https://tc39.es/ecma262/#sec-string.prototype.startswith
+	$({ target: 'String', proto: true, forced: !MDN_POLYFILL_BUG && !CORRECT_IS_REGEXP_LOGIC }, {
+	  startsWith: function startsWith(searchString /* , position = 0 */) {
+	    var that = toString(requireObjectCoercible(this));
+	    notARegExp(searchString);
+	    var search = toString(searchString);
+	    var index = toLength(min(arguments.length > 1 ? arguments[1] : undefined, that.length));
+	    return stringSlice(that, index, index + search.length) === search;
+	  }
+	});
+	return es_string_startsWith;
+}
+
+var startsWith$3;
+var hasRequiredStartsWith$3;
+
+function requireStartsWith$3 () {
+	if (hasRequiredStartsWith$3) return startsWith$3;
+	hasRequiredStartsWith$3 = 1;
+	requireEs_string_startsWith();
+	var getBuiltInPrototypeMethod = /*@__PURE__*/ requireGetBuiltInPrototypeMethod();
+
+	startsWith$3 = getBuiltInPrototypeMethod('String', 'startsWith');
+	return startsWith$3;
+}
+
+var startsWith$2;
+var hasRequiredStartsWith$2;
+
+function requireStartsWith$2 () {
+	if (hasRequiredStartsWith$2) return startsWith$2;
+	hasRequiredStartsWith$2 = 1;
+	var isPrototypeOf = /*@__PURE__*/ requireObjectIsPrototypeOf();
+	var method = /*@__PURE__*/ requireStartsWith$3();
+
+	var StringPrototype = String.prototype;
+
+	startsWith$2 = function (it) {
+	  var own = it.startsWith;
+	  return typeof it == 'string' || it === StringPrototype
+	    || (isPrototypeOf(StringPrototype, it) && own === StringPrototype.startsWith) ? method : own;
+	};
+	return startsWith$2;
+}
+
+var startsWith$1;
+var hasRequiredStartsWith$1;
+
+function requireStartsWith$1 () {
+	if (hasRequiredStartsWith$1) return startsWith$1;
+	hasRequiredStartsWith$1 = 1;
+	var parent = /*@__PURE__*/ requireStartsWith$2();
+
+	startsWith$1 = parent;
+	return startsWith$1;
+}
+
+var startsWith;
+var hasRequiredStartsWith;
+
+function requireStartsWith () {
+	if (hasRequiredStartsWith) return startsWith;
+	hasRequiredStartsWith = 1;
+	startsWith = /*@__PURE__*/ requireStartsWith$1();
+	return startsWith;
+}
+
+var startsWithExports = requireStartsWith();
+var _startsWithInstanceProperty = /*@__PURE__*/getDefaultExportFromCjs(startsWithExports);
+
 /** A horizontal time axis */
 class TimeAxis extends Component {
   /**
@@ -41868,6 +41968,7 @@ class TimeAxis extends Component {
     let count = 0;
     const MAX = 1000;
     let className;
+    let leftClassName;
     step.start();
     next = step.getCurrent();
     xNext = this.body.util.toScreen(next);
@@ -41882,6 +41983,9 @@ class TimeAxis extends Component {
       xNext = this.body.util.toScreen(next);
       prevWidth = width;
       width = xNext - x;
+      if (leftClassName == undefined && xNext > 0) {
+        leftClassName = className;
+      }
       switch (step.scale) {
         case "week":
           showMinorGrid = true;
@@ -41926,7 +42030,10 @@ class TimeAxis extends Component {
       const leftText = step.getLabelMajor(leftTime);
       const widthText = leftText.length * (this.props.majorCharWidth || 10) + 10;
       if (xFirstMajorLabel == undefined || widthText < xFirstMajorLabel) {
-        this._repaintMajorText(0, leftText, orientation, className);
+        var _context, _context2;
+        const dateClassName = step.getClassName(leftTime);
+        const groupedClassNames = _filterInstanceProperty(_context = (leftClassName || className).split(" ")).call(_context, name => _startsWithInstanceProperty(name).call(name, "vis-h") || name === "vis-even" || name === "vis-odd");
+        this._repaintMajorText(0, leftText, orientation, [..._filterInstanceProperty(_context2 = dateClassName.split(" ")).call(_context2, name => !_startsWithInstanceProperty(name).call(name, "vis-h") && name !== "vis-even" && name !== "vis-odd"), ...groupedClassNames].join(" "));
       }
     }
 
@@ -42007,10 +42114,10 @@ class TimeAxis extends Component {
    * @private
    */
   _setXY(label, x, y) {
-    var _context;
+    var _context3;
     // If rtl is true, inverse x.
     const directionX = this.options.rtl ? x * -1 : x;
-    label.style.transform = _concatInstanceProperty(_context = "translate(".concat(directionX, "px, ")).call(_context, y, "px)");
+    label.style.transform = _concatInstanceProperty(_context3 = "translate(".concat(directionX, "px, ")).call(_context3, y, "px)");
   }
 
   /**
@@ -42023,7 +42130,7 @@ class TimeAxis extends Component {
    * @private
    */
   _repaintMinorLine(left, width, orientation, className) {
-    var _context2;
+    var _context4;
     // reuse redundant line
     let line = this.dom.redundant.lines.shift();
     if (!line) {
@@ -42038,7 +42145,7 @@ class TimeAxis extends Component {
     let y = orientation == "top" ? props.majorLabelHeight : this.body.domProps.top.height;
     let x = left - props.minorLineWidth / 2;
     this._setXY(line, x, y);
-    line.className = _concatInstanceProperty(_context2 = "vis-grid ".concat(this.options.rtl ? "vis-vertical-rtl" : "vis-vertical", " vis-minor ")).call(_context2, className);
+    line.className = _concatInstanceProperty(_context4 = "vis-grid ".concat(this.options.rtl ? "vis-vertical-rtl" : "vis-vertical", " vis-minor ")).call(_context4, className);
     return line;
   }
 
@@ -42052,7 +42159,7 @@ class TimeAxis extends Component {
    * @private
    */
   _repaintMajorLine(left, width, orientation, className) {
-    var _context3;
+    var _context5;
     // reuse redundant line
     let line = this.dom.redundant.lines.shift();
     if (!line) {
@@ -42067,7 +42174,7 @@ class TimeAxis extends Component {
     let y = orientation == "top" ? 0 : this.body.domProps.top.height;
     let x = left - props.majorLineWidth / 2;
     this._setXY(line, x, y);
-    line.className = _concatInstanceProperty(_context3 = "vis-grid ".concat(this.options.rtl ? "vis-vertical-rtl" : "vis-vertical", " vis-major ")).call(_context3, className);
+    line.className = _concatInstanceProperty(_context5 = "vis-grid ".concat(this.options.rtl ? "vis-vertical-rtl" : "vis-vertical", " vis-major ")).call(_context5, className);
     return line;
   }
 

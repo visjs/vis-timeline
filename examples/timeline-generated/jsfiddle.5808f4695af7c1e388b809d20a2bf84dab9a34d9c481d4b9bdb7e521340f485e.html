@@ -48,15 +48,18 @@ var container = document.getElementById("visualization");
 
 // Create a DataSet (allows two way data-binding)
 var items = new vis.DataSet([
-  { id: 1, content: "custom", start: "2015-01-01" },
-  { id: 2, content: "styling", start: "2016-01-01" },
-  { id: 3, content: "of", start: "2017-01-01" },
-  { id: 4, content: "background", start: "2018-01-01" },
-  { id: 5, content: "grid", start: "2019-01-01" },
+  { id: 1, content: "Friday", start: "2017-04-07T12:00:00" },
+  { id: 2, content: "Saturday", start: "2017-04-08T12:00:00" },
+  { id: 3, content: "Sunday", start: "2017-04-09T12:00:00" },
+  { id: 4, content: "Monday", start: "2017-04-10T12:00:00" },
 ]);
 
-// Configuration for the Timeline
-var options = {};
+// Show weekend styling on the hourly grid.
+var options = {
+  start: "2017-04-07T00:00:00",
+  end: "2017-04-11T00:00:00",
+  timeAxis: { scale: "hour", step: 4 },
+};
 
 // Create a Timeline
 var timeline = new vis.Timeline(container, items, options);
