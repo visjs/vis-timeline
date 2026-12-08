@@ -33,6 +33,7 @@
       both items and groups, allowing to dynamically add, update or remove both
       items and groups via the DataSet.
     </p>
+    <label><input type="checkbox" id="cluster" /> Cluster nearby items</label>
     <div id="visualization"></div>
 
     <script>
@@ -112,6 +113,9 @@
       };
 
       var timeline = new vis.Timeline(container, items, groups, options);
+      document.getElementById("cluster").addEventListener("change", (event) => {
+        timeline.setOptions({ cluster: event.target.checked });
+      });
     </script>
   </body>
 </html>

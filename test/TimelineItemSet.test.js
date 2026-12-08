@@ -1,7 +1,7 @@
 import assert from "node:assert";
 
 import jsdom_global from "jsdom-global";
-import { DataSet } from "vis-data/esnext";
+import { DataSet, DataView } from "vis-data/esnext";
 
 import ItemSet from "../lib/timeline/component/ItemSet.js";
 import * as DateUtil from "../lib/timeline/DateUtil.js";
@@ -132,6 +132,60 @@ describe("Timeline ItemSet", () => {
     itemset.setItems(internals.testitems);
     assert.equal(itemset.getItems().length, 2);
     assert.deepEqual(itemset.getItems(), internals.testitems);
+  });
+
+  it("rebuilds separate clusters when hidden nested groups become visible", () => {
+    const body = getBasicBody();
+    body.range = internals.testrange;
+    body.emitter.off = () => {};
+    body.domProps.center.width = 100;
+    body.util.toScreen = (time) => (time.valueOf() - body.range.start) / 10;
+    body.util.toTime = (x) => new Date(body.range.start + x * 10);
+    const groups = new DataSet([
+      { id: "parent", nestedGroups: ["A", "B"], showNested: false },
+      { id: "A" },
+      { id: "B" },
+    ]);
+    const itemset = new ItemSet(body, { cluster: { maxItems: 1 } });
+    itemset.setGroups(
+      new DataView(groups, { filter: (group) => group.visible !== false }),
+    );
+    itemset.setItems(
+      new DataSet(
+        ["parent", "A", "B"].flatMap((group) =>
+          [1, 2].map((i) => ({
+            id: group + i,
+            group,
+            start: new Date(body.range.start + i),
+            content: group + i,
+          })),
+        ),
+      ),
+    );
+    const clusterGroups = () => {
+      itemset.redraw();
+      return itemset.clusters
+        .map((cluster) => cluster.data.uiItems.map((item) => item.data.group))
+        .toSorted();
+    };
+    assert.deepEqual(clusterGroups(), [["parent", "parent"]]);
+    for (const visible of [true, false, true]) {
+      groups.update([
+        { id: "parent", showNested: visible },
+        { id: "A", visible },
+        { id: "B", visible },
+      ]);
+      assert.deepEqual(
+        clusterGroups(),
+        visible
+          ? [
+              ["A", "A"],
+              ["B", "B"],
+              ["parent", "parent"],
+            ]
+          : [["parent", "parent"]],
+      );
+    }
   });
 
   describe("adding items in the visible range", () => {
