@@ -18,6 +18,8 @@
 
     <h2>With <code> verticalScroll: true, zoomKey: 'ctrlKey'</code></h2>
 
+    <p>Scroll to the bottom, then remove the last group.</p>
+    <button type="button" id="remove-group">Remove last group</button>
     <div id="mytimeline1"></div>
 
     <h2>
@@ -83,6 +85,16 @@
       options2 = jQuery.extend(options, { horizontalScroll: true });
       var container2 = document.getElementById("mytimeline2");
       timeline2 = new vis.Timeline(container2, items, groups, options2);
+
+      var visibleGroups = groups.get();
+      document
+        .getElementById("remove-group")
+        .addEventListener("click", function () {
+          visibleGroups = visibleGroups.slice(0, -1);
+          timeline1.setGroups(visibleGroups);
+          timeline2.setGroups(visibleGroups);
+          this.disabled = visibleGroups.length === 0;
+        });
     </script>
   </body>
 </html>
