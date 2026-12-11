@@ -23,6 +23,18 @@
 
     <div id="visualization"></div>
 
+    <details>
+      <summary>TypeScript usage</summary>
+      <pre><code>import { Timeline } from "vis-timeline";
+
+const container = document.getElementById("visualization");
+if (container) {
+  const timeline = new Timeline(container, []);
+  timeline.addCustomTime(new Date(), "marker");
+  timeline.setCustomTimeMarker("This is editable", "marker", true);
+}</code></pre>
+    </details>
+
     <script type="text/javascript">
       var container = document.getElementById("visualization");
       var items = new vis.DataSet();

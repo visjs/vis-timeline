@@ -764,6 +764,18 @@ export class Timeline {
   public setCustomTimeTitle(title: string, id?: IdType): void;
 
   /**
+   * Attach a marker to a custom time bar.
+   * @param title The title of the marker.
+   * @param id Id of the custom time bar, and is undefined by default.
+   * @param editable Whether the marker is editable, and is false by default.
+   */
+  public setCustomTimeMarker(
+    title: string,
+    id?: IdType,
+    editable?: boolean,
+  ): void;
+
+  /**
    * Set both groups and items at once. Both properties are optional.
    * This is a convenience method for individually calling both setItems(items) and setGroups(groups).
    * Both items and groups can be an Array with Objects, a DataSet (offering 2 way data binding), or a DataView (offering 1 way data binding).
