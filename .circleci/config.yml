@@ -3,7 +3,7 @@ version: 2.1
 executors:
   node:
     docker:
-      - image: cimg/node:26.14.0-browsers@sha256:37525de6283902ba072753e1030b03fbf9bce8e0e44dac348e46a139fe55b477
+      - image: cimg/node:26.15.0-browsers@sha256:1f0fd52a44bf3f839f7fdb41c28cb9cba2a89329bdd4e9c079a4a2f6f1a5ec9b
     working_directory: ~/repo
     environment:
       GIT_AUTHOR_EMAIL: visjsbot@gmail.com
