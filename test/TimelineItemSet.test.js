@@ -134,6 +134,71 @@ describe("Timeline ItemSet", () => {
     assert.deepEqual(itemset.getItems(), internals.testitems);
   });
 
+  describe("adding items from events", () => {
+    let itemset;
+    let added;
+    let itemElement;
+    let child;
+
+    beforeEach(() => {
+      const body = getBasicBody();
+      body.util.toTime = (x) => new Date(x);
+      body.util.getScale = () => "millisecond";
+      body.util.getStep = () => 1;
+      added = [];
+      itemset = new ItemSet(body, {
+        editable: true,
+        snap: null,
+        onAdd(item, callback) {
+          added.push(item);
+          callback(null);
+        },
+      });
+      itemset.setItems(new DataSet());
+      itemElement = document.createElement("div");
+      itemElement["vis-item"] = { id: 1 };
+      child = document.createElement("span");
+      itemElement.appendChild(child);
+    });
+
+    afterEach(() => {
+      itemset.destroy();
+    });
+
+    it("should not add on a double tap on an item or its descendants", () => {
+      for (const target of [itemElement, child]) {
+        itemset._onAddItem({ type: "doubletap", target, center: { x: 100 } });
+      }
+      assert.equal(added.length, 0);
+    });
+
+    it("should add on a double tap in empty space", () => {
+      itemset._onAddItem({
+        type: "doubletap",
+        target: itemset.dom.foreground,
+        center: { x: 100 },
+      });
+      assert.equal(added.length, 1);
+      assert.equal(added[0].content, "new item");
+      assert.equal(added[0].start.valueOf(), 100);
+    });
+
+    it("should still add when dropping onto an existing item", () => {
+      itemset._onAddItem({
+        type: "drop",
+        target: child,
+        center: { x: 100 },
+        dataTransfer: {
+          getData: () => JSON.stringify({ id: 2, content: "dropped item" }),
+        },
+      });
+      assert.equal(added.length, 1);
+      assert.equal(added[0].id, 2);
+      assert.equal(added[0].content, "dropped item");
+      assert.equal(added[0].start.valueOf(), 100);
+    });
+  });
+
   describe("adding items in the visible range", () => {
     const addInRange = (options) => {
       const body = getBasicBody();
