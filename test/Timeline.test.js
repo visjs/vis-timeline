@@ -47,6 +47,50 @@ describe("Timeline", () => {
     timeline.setSelection([events[0].id], { animation: false });
   });
 
+  it("lets keyboard users toggle nested groups without losing focus on redraw", () => {
+    const container = document.body.appendChild(document.createElement("div"));
+    const timeline = new Timeline(container, [], { autoResize: false });
+    const groups = new DataSet([
+      { id: 1, content: "Parent", nestedGroups: [2] },
+      { id: 2, content: "Child" },
+    ]);
+
+    try {
+      timeline.setGroups(groups);
+      timeline.itemSet._orderGroups();
+      const button = container.querySelector(".vis-label button");
+      assert.ok(button, "a parent group has a native disclosure button");
+      assert.equal(container.querySelectorAll(".vis-label button").length, 1);
+      assert.equal(button.type, "button");
+      assert.equal(
+        document.getElementById(button.getAttribute("aria-labelledby"))
+          .textContent,
+        "Parent",
+      );
+      assert.equal(button.getAttribute("aria-expanded"), "true");
+      button.focus();
+
+      // Keyboard activation of a native button dispatches a click without coordinates.
+      button.click();
+      timeline.itemSet._orderGroups();
+      assert.equal(groups.get(2).visible, false);
+      assert.equal(button.getAttribute("aria-expanded"), "false");
+      assert.equal(document.activeElement, button);
+
+      button.click();
+      timeline.itemSet._orderGroups();
+      assert.equal(groups.get(2).visible, true);
+      assert.equal(button.getAttribute("aria-expanded"), "true");
+      assert.equal(document.activeElement, button);
+
+      groups.update({ id: 1, nestedGroups: null });
+      assert.equal(container.querySelector(".vis-label button"), null);
+    } finally {
+      timeline.destroy();
+      container.remove();
+    }
+  });
+
   it("setItems(null) should not crash", function () {
     const timeline = new Timeline(document.createElement("div"), []);
 
