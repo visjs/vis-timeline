@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-18T07:51:57.377Z
+ * @date    2026-12-18T16:58:38.962Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -21606,6 +21606,8 @@ class DataScale {
     const oldStepIdx = this.minorStepIdx;
     const oldStart = this._start;
     const oldEnd = this._end;
+    const oldScale = this.scale;
+    const oldMagnitudeFactor = this.magnitudefactor;
     const me = this;
     const increaseMagnitude = () => {
       me.magnitudefactor *= 2;
@@ -21679,12 +21681,26 @@ class DataScale {
           continue;
         }
       }
-      if (this.autoScaleStart && this.autoScaleEnd && newRange < oldEnd - oldStart) {
+      if (this.autoScaleStart && this.autoScaleEnd && !this.zeroAlign && this._start > oldStart + 0.00001) {
+        // Shift whole major steps to keep the follower on the master grid.
+        const offset = Math.ceil((this._start - oldStart) / majorStep) * majorStep;
+        this._start -= offset;
+        this._end -= offset;
+      }
+      if (this.autoScaleStart && this.autoScaleEnd && (this.zeroAlign ? newRange < oldEnd - oldStart : this._end < oldEnd - 0.00001)) {
         increaseMagnitude();
         done = false;
         continue;
       }
       done = true;
+    }
+    if (!done && this.autoScaleStart && this.autoScaleEnd && !this.zeroAlign) {
+      // If no aligned scale fits, preserve the visible data rather than clipping it.
+      this._start = oldStart;
+      this._end = oldEnd;
+      this.scale = oldScale;
+      this.minorStepIdx = oldStepIdx;
+      this.magnitudefactor = oldMagnitudeFactor;
     }
   }
 
