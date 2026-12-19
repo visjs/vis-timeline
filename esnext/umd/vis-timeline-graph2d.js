@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-18T17:08:02.611Z
+ * @date    2026-12-19T17:04:01.002Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -5858,12 +5858,9 @@ class Item {
               itemVisibleFrameContent,
             );
           } else {
-            if (
-              !(
-                this.data.type == "background" &&
-                this.data.content === undefined
-              )
-            ) {
+            if (!(
+              this.data.type == "background" && this.data.content === undefined
+            )) {
               throw new Error(`Property "content" missing in item ${this.id}`);
             }
           }
@@ -5893,9 +5890,9 @@ class Item {
         } else if (content != undefined) {
           element.innerHTML = availableUtils.xss(content);
         } else {
-          if (
-            !(this.data.type == "background" && this.data.content === undefined)
-          ) {
+          if (!(
+            this.data.type == "background" && this.data.content === undefined
+          )) {
             throw new Error(`Property "content" missing in item ${this.id}`);
           }
         }
