@@ -1,6 +1,7 @@
 <!doctype html>
 <html>
   <head>
+    <meta charset="utf-8" />
     <title>Timeline | other | Custom Localization</title>
 
     <style type="text/css">
@@ -32,6 +33,7 @@
         <option value="sq">hy</option>
         <option value="ar">ar</option>
       </select>
+      <label><input type="checkbox" id="past" /> Show year −44</label>
     </p>
 
     <div id="visualization"></div>
@@ -90,6 +92,17 @@
         });
       };
       select.onchange();
+
+      // Try Arabic to see how the minus sign stays with the year.
+      document.getElementById("past").onchange = function () {
+        if (this.checked) {
+          timeline.setWindow(new Date(-44, 0, 25), new Date(-44, 1, 7), {
+            animation: false,
+          });
+        } else {
+          timeline.fit({ animation: false });
+        }
+      };
     </script>
   </body>
 </html>
