@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-19T17:04:01.002Z
+ * @date    2026-12-20T12:43:58.289Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -6635,71 +6635,6 @@ function requireReduce () {
 
 var reduceExports = requireReduce();
 var _reduceInstanceProperty = /*@__PURE__*/getDefaultExportFromCjs(reduceExports);
-
-var defineProperty$2 = {exports: {}};
-
-var es_object_defineProperty = {};
-
-var hasRequiredEs_object_defineProperty;
-
-function requireEs_object_defineProperty () {
-	if (hasRequiredEs_object_defineProperty) return es_object_defineProperty;
-	hasRequiredEs_object_defineProperty = 1;
-	var $ = /*@__PURE__*/ require_export();
-	var DESCRIPTORS = /*@__PURE__*/ requireDescriptors();
-	var defineProperty = /*@__PURE__*/ requireObjectDefineProperty().f;
-
-	// `Object.defineProperty` method
-	// https://tc39.es/ecma262/#sec-object.defineproperty
-	// eslint-disable-next-line es/no-object-defineproperty -- safe
-	$({ target: 'Object', stat: true, forced: Object.defineProperty !== defineProperty, sham: !DESCRIPTORS }, {
-	  defineProperty: defineProperty
-	});
-	return es_object_defineProperty;
-}
-
-var hasRequiredDefineProperty$2;
-
-function requireDefineProperty$2 () {
-	if (hasRequiredDefineProperty$2) return defineProperty$2.exports;
-	hasRequiredDefineProperty$2 = 1;
-	requireEs_object_defineProperty();
-	var path = /*@__PURE__*/ requirePath();
-
-	var Object = path.Object;
-
-	var $defineProperty = defineProperty$2.exports = function defineProperty(it, key, desc) {
-	  return Object.defineProperty(it, key, desc);
-	};
-
-	if (Object.defineProperty.sham) $defineProperty.sham = true;
-	return defineProperty$2.exports;
-}
-
-var defineProperty$1;
-var hasRequiredDefineProperty$1;
-
-function requireDefineProperty$1 () {
-	if (hasRequiredDefineProperty$1) return defineProperty$1;
-	hasRequiredDefineProperty$1 = 1;
-	var parent = /*@__PURE__*/ requireDefineProperty$2();
-
-	defineProperty$1 = parent;
-	return defineProperty$1;
-}
-
-var defineProperty;
-var hasRequiredDefineProperty;
-
-function requireDefineProperty () {
-	if (hasRequiredDefineProperty) return defineProperty;
-	hasRequiredDefineProperty = 1;
-	defineProperty = /*@__PURE__*/ requireDefineProperty$1();
-	return defineProperty;
-}
-
-var definePropertyExports = requireDefineProperty();
-var _Object$defineProperty = /*@__PURE__*/getDefaultExportFromCjs(definePropertyExports);
 
 var es_array_concat = {};
 
@@ -18197,36 +18132,35 @@ const setupXSSCleaner = options => {
 const setupNoOpCleaner = string => string;
 
 // when nothing else is configured: filter XSS with the lib's default options
-let configuredXSSProtection = setupXSSCleaner();
-const setupXSSProtection = options => {
-  // No options? Do nothing.
-  if (!options) {
-    return;
+const defaultXSSProtection = setupXSSCleaner();
+
+/**
+ * Create the XSS filter for a single instance, so that its options don't affect
+ * any other instance on the same page.
+ * @param {Object} [options] the `xss` option of the instance
+ * @returns {function} the XSS filter to apply to the content of the instance
+ */
+const createXSSProtection = options => {
+  // Disable XSS protection completely on request
+  if (options && options.disabled === true) {
+    console.warn("You disabled XSS protection for vis-Timeline. I sure hope you know what you're doing!");
+    return setupNoOpCleaner;
   }
 
-  // Disable XSS protection completely on request
-  if (options.disabled === true) {
-    configuredXSSProtection = setupNoOpCleaner;
-    console.warn("You disabled XSS protection for vis-Timeline. I sure hope you know what you're doing!");
-  } else {
-    // Configure XSS protection with some custom options.
-    // For a list of valid options check the lib's documentation:
-    // https://github.com/leizongmin/js-xss#custom-filter-rules
-    if (options.filterOptions) {
-      configuredXSSProtection = setupXSSCleaner(options.filterOptions);
-    }
+  // Configure XSS protection with some custom options.
+  // For a list of valid options check the lib's documentation:
+  // https://github.com/leizongmin/js-xss#custom-filter-rules
+  if (options && options.filterOptions) {
+    return setupXSSCleaner(options.filterOptions);
   }
+  return defaultXSSProtection;
 };
 const availableUtils = {
   ...util$2,
   convert,
-  setupXSSProtection
+  createXSSProtection,
+  xss: defaultXSSProtection
 };
-_Object$defineProperty(availableUtils, "xss", {
-  get: function () {
-    return configuredXSSProtection;
-  }
-});
 
 // Utility functions for ordering and stacking of items
 const EPSILON = 0.001; // used when checking collisions, to prevent round-off errors
@@ -18787,9 +18721,9 @@ class Group {
     } else if (content instanceof Object && content.isReactComponent) ; else if (content instanceof Object) {
       templateFunction(data, this.dom.inner);
     } else if (content !== undefined && content !== null) {
-      this.dom.inner.innerHTML = availableUtils.xss(content);
+      this.dom.inner.innerHTML = this.itemSet.body.xss(content);
     } else {
-      this.dom.inner.innerHTML = availableUtils.xss(this.groupId || ""); // groupId can be null
+      this.dom.inner.innerHTML = this.itemSet.body.xss(this.groupId || ""); // groupId can be null
     }
 
     // update title
@@ -20632,7 +20566,7 @@ class CustomTime extends Component {
     }
     this.marker = document.createElement("div");
     this.marker.className = `vis-custom-time-marker`;
-    this.marker.innerHTML = availableUtils.xss(title);
+    this.marker.innerHTML = this.body.xss(title);
     this.marker.style.position = "absolute";
     if (editable) {
       var _context5;
@@ -21599,7 +21533,7 @@ class DataAxis extends Component {
     // reuse redundant label
     const label = getDOMElement("div", this.DOMelements.labels, this.dom.frame); //this.dom.redundant.labels.shift();
     label.className = className;
-    label.innerHTML = availableUtils.xss(text);
+    label.innerHTML = this.body.xss(text);
     if (orientation === "left") {
       label.style.left = `-${this.options.labelOffsetX}px`;
       label.style.textAlign = "right";
@@ -21650,7 +21584,7 @@ class DataAxis extends Component {
     if (this.options[orientation].title !== undefined && this.options[orientation].title.text !== undefined) {
       const title = getDOMElement("div", this.DOMelements.title, this.dom.frame);
       title.className = `vis-y-axis vis-title vis-${orientation}`;
-      title.innerHTML = availableUtils.xss(this.options[orientation].title.text);
+      title.innerHTML = this.body.xss(this.options[orientation].title.text);
 
       // Add style - if provided
       if (this.options[orientation].title.style !== undefined) {
@@ -22800,7 +22734,7 @@ class Item {
           content += `<br> end: ${moment$2(this.data.end).format("MM/DD/YYYY hh:mm")}`;
         }
       }
-      this.dom.onItemUpdateTimeTooltip.innerHTML = availableUtils.xss(content);
+      this.dom.onItemUpdateTimeTooltip.innerHTML = this.parent.itemSet.body.xss(content);
     }
   }
 
@@ -22831,7 +22765,7 @@ class Item {
     if (this.options.visibleFrameTemplate) {
       var _context5;
       visibleFrameTemplateFunction = _bindInstanceProperty(_context5 = this.options.visibleFrameTemplate).call(_context5, this);
-      itemVisibleFrameContent = availableUtils.xss(visibleFrameTemplateFunction(itemData, itemVisibleFrameContentElement));
+      itemVisibleFrameContent = this.parent.itemSet.body.xss(visibleFrameTemplateFunction(itemData, itemVisibleFrameContentElement));
     } else {
       itemVisibleFrameContent = "";
     }
@@ -22846,7 +22780,7 @@ class Item {
             itemVisibleFrameContentElement.innerHTML = "";
             itemVisibleFrameContentElement.appendChild(itemVisibleFrameContent);
           } else if (itemVisibleFrameContent != undefined) {
-            itemVisibleFrameContentElement.innerHTML = availableUtils.xss(itemVisibleFrameContent);
+            itemVisibleFrameContentElement.innerHTML = this.parent.itemSet.body.xss(itemVisibleFrameContent);
           } else {
             if (!(this.data.type == "background" && this.data.content === undefined)) {
               throw new Error(`Property "content" missing in item ${this.id}`);
@@ -22873,7 +22807,7 @@ class Item {
           element.innerHTML = "";
           element.appendChild(content);
         } else if (content != undefined) {
-          element.innerHTML = availableUtils.xss(content);
+          element.innerHTML = this.parent.itemSet.body.xss(content);
         } else {
           if (!(this.data.type == "background" && this.data.content === undefined)) {
             throw new Error(`Property "content" missing in item ${this.id}`);
@@ -25096,10 +25030,13 @@ class Popup {
   /**
    * @param {Element} container       The container object.
    * @param {string}  overflowMethod  How the popup should act to overflowing ('flip', 'cap' or 'none')
+   * @param {function} xss             The XSS filter to apply to the content
    */
   constructor(container, overflowMethod) {
+    let xss = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : availableUtils.xss;
     this.container = container;
     this.overflowMethod = overflowMethod || "cap";
+    this.xss = xss;
     this.x = 0;
     this.y = 0;
     this.padding = 5;
@@ -25129,7 +25066,7 @@ class Popup {
       this.frame.innerHTML = "";
       this.frame.appendChild(content);
     } else {
-      this.frame.innerHTML = availableUtils.xss(content); // string containing text or HTML
+      this.frame.innerHTML = this.xss(content); // string containing text or HTML
     }
   }
 
@@ -29081,7 +29018,7 @@ class ItemSet extends Component {
     const title = item.getTitle();
     if (this.options.showTooltips && title) {
       if (this.popup == null) {
-        this.popup = new Popup(this.body.dom.root, this.options.tooltip.overflowMethod || "flip");
+        this.popup = new Popup(this.body.dom.root, this.options.tooltip.overflowMethod || "flip", this.body.xss);
       }
       this.popup.setText(title);
       const container = this.body.dom.centerContainer;
@@ -29710,7 +29647,7 @@ Legend.prototype.redraw = function () {
         content += this.groups[groupId].content + "<br />";
       }
     }
-    this.dom.textArea.innerHTML = availableUtils.xss(content);
+    this.dom.textArea.innerHTML = this.body.xss(content);
     this.dom.textArea.style.lineHeight = 0.75 * this.options.iconSize + this.options.iconSpacing + "px";
   }
 };
@@ -31187,7 +31124,7 @@ class TimeAxis extends Component {
       this.dom.foreground.appendChild(label);
     }
     this.dom.minorTexts.push(label);
-    label.innerHTML = availableUtils.xss(text);
+    label.innerHTML = this.body.xss(text);
     let y = orientation == "top" ? this.props.majorLabelHeight : 0;
     this._setXY(label, x, y);
     label.className = `vis-text vis-minor ${className}`;
@@ -31215,7 +31152,7 @@ class TimeAxis extends Component {
       label.appendChild(content);
       this.dom.foreground.appendChild(label);
     }
-    label.childNodes[0].innerHTML = availableUtils.xss(text);
+    label.childNodes[0].innerHTML = this.body.xss(text);
     label.className = `vis-text vis-major ${className}`;
     //label.title = title; // TODO: this is a heavy operation
 
@@ -33982,7 +33919,7 @@ class Configurator {
   _makeHeader(name) {
     let div = document.createElement("div");
     div.className = "vis-configuration vis-config-header";
-    div.innerHTML = availableUtils.xss(name);
+    div.innerHTML = this.parent.body.xss(name);
     this._makeItem([], div);
   }
 
@@ -33999,9 +33936,9 @@ class Configurator {
     let div = document.createElement("div");
     div.className = "vis-configuration vis-config-label vis-config-s" + path.length;
     if (objectLabel === true) {
-      div.innerHTML = availableUtils.xss("<i><b>" + name + ":</b></i>");
+      div.innerHTML = this.parent.body.xss("<i><b>" + name + ":</b></i>");
     } else {
-      div.innerHTML = availableUtils.xss(name + ":");
+      div.innerHTML = this.parent.body.xss(name + ":");
     }
     return div;
   }
@@ -34142,7 +34079,7 @@ class Configurator {
       let div = document.createElement("div");
       div.id = "vis-configuration-popup";
       div.className = "vis-configuration-popup";
-      div.innerHTML = availableUtils.xss(string);
+      div.innerHTML = this.parent.body.xss(string);
       div.onclick = () => {
         this._removePopup();
       };
@@ -36330,6 +36267,7 @@ function Graph2d(container, items, groups, options) {
       emit: _bindInstanceProperty(_context3 = this.emit).call(_context3, this)
     },
     hiddenDates: [],
+    xss: availableUtils.createXSSProtection(),
     util: {
       getScale() {
         return me.timeAxis.step.scale;
@@ -37341,7 +37279,7 @@ class Timeline extends Core {
       moment: moment$2
     };
     this.options = availableUtils.deepExtend({}, this.defaultOptions);
-    options && availableUtils.setupXSSProtection(options.xss);
+    const xss = availableUtils.createXSSProtection(options && options.xss);
 
     // Create the DOM, props, and emitter
     this._create(container);
@@ -37385,7 +37323,7 @@ class Timeline extends Core {
           loadingScreenFragment.innerHTML = "";
           loadingScreenFragment.appendChild(loadingScreen);
         } else if (loadingScreen != undefined) {
-          loadingScreenFragment.innerHTML = availableUtils.xss(loadingScreen);
+          loadingScreenFragment.innerHTML = xss(loadingScreen);
         }
       }
     }
@@ -37402,6 +37340,7 @@ class Timeline extends Core {
         emit: _bindInstanceProperty(_context4 = this.emit).call(_context4, this)
       },
       hiddenDates: [],
+      xss,
       util: {
         getScale() {
           return me.timeAxis.step.scale;
