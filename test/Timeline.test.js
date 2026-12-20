@@ -65,4 +65,48 @@ describe("Timeline", () => {
     assert(selectedIds.length === 1);
     assert(dataSet.get(selectedIds[0]).fooid === 2);
   });
+
+  describe("xss option", () => {
+    const content = '<a href="#" onclick="alert(1)">link</a>';
+
+    const buildTimeline = (options) => {
+      const timeline = new Timeline(
+        document.createElement("div"),
+        [{ id: 1, group: 1, content, start: new Date(2020, 0, 1) }],
+        [{ id: 1, content }],
+        options,
+      );
+      timeline.addCustomTime(new Date(2020, 0, 1), "marker");
+      return timeline;
+    };
+
+    // Rendered after all timelines exist, so that a later one could interfere.
+    const render = (timeline) => {
+      const { groups, items } = timeline.itemSet;
+      groups[1].setData({ content });
+      items[1].redraw();
+      timeline.setCustomTimeMarker(content, "marker");
+      return [
+        groups[1].dom.inner.innerHTML,
+        items[1].dom.content.innerHTML,
+        timeline.customTimes[0].marker.innerHTML,
+      ];
+    };
+
+    it("should not affect other timelines on the same page", () => {
+      const filtered = buildTimeline({});
+      const custom = buildTimeline({
+        xss: { filterOptions: { whiteList: { a: ["onclick"] } } },
+      });
+      const disabled = buildTimeline({ xss: { disabled: true } });
+
+      const expectAll = (html) => [html, html, html];
+      assert.deepEqual(render(filtered), expectAll('<a href="#">link</a>'));
+      assert.deepEqual(
+        render(custom),
+        expectAll('<a onclick="alert(1)">link</a>'),
+      );
+      assert.deepEqual(render(disabled), expectAll(content));
+    });
+  });
 });

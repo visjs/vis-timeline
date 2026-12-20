@@ -4,6 +4,7 @@ import jsdom_global from "jsdom-global";
 
 import moment from "../lib/module/moment.js";
 import TimeAxis from "../lib/timeline/component/TimeAxis.js";
+import util from "../lib/util.js";
 
 describe("TimeAxis", () => {
   it("should style the leftmost hourly major label for its own date", () => {
@@ -24,6 +25,7 @@ describe("TimeAxis", () => {
           toScreen: (date) => (date.valueOf() - start) * scale,
         },
         hiddenDates: [],
+        xss: util.xss,
       };
       const axis = new TimeAxis(body, {
         timeAxis: { scale: "hour", step: 4 },
