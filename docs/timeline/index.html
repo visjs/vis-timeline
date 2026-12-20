@@ -3259,6 +3259,30 @@ var options = {
 &lt;/style&gt;
 </pre>
 
+      <h3 id="Item_Classes">Updating Item Classes</h3>
+      <p>
+        To change an item's custom classes after creating the Timeline, update
+        its <code>className</code> in the <code>DataSet</code> passed to the
+        Timeline. The Timeline will automatically update the item when the
+        data changes. For example, using the <code>items</code> DataSet from
+        the <a href="#Example">basic example</a>:
+      </p>
+      <pre class="prettyprint lang-js">
+// Apply a custom class to item 1
+items.update({ id: 1, className: "cancelled" });
+
+// Remove the item's custom classes
+items.update({ id: 1, className: "" });
+</pre>
+      <p>
+        Define the appearance of <code>.vis-item.cancelled</code> in your
+        stylesheet. Updating <code>className</code> replaces the item's entire
+        custom class list, so include any other custom classes you want to keep.
+        Do not change classes directly on the rendered item element: the
+        Timeline rebuilds these classes from the item data when the item is
+        selected, deselected, or redrawn.
+      </p>
+
       <h3 id="Grid_Backgrounds">Grid Backgrounds</h3>
       <p>
         The background grid of the time axis can be styled, for example to
