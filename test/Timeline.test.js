@@ -66,6 +66,65 @@ describe("Timeline", () => {
     assert(dataSet.get(selectedIds[0]).fooid === 2);
   });
 
+  describe("range drag termination", () => {
+    const cases = [
+      { name: "pan end", event: "panend", finalEvent: true },
+      { name: "pan cancellation", event: "pancancel", finalEvent: true },
+      { name: "move disabled during drag", event: "panend", disableMove: true },
+      { name: "pinch blocks dragging", event: "panend", blockDrag: true },
+    ];
+
+    for (const scenario of cases) {
+      it(`should release the range after ${scenario.name}`, async () => {
+        const timeline = new Timeline(document.createElement("div"), []);
+        const range = timeline.range;
+        try {
+          range.props.touch.allowDragging = true;
+          range.body.util.toTime = () => new Date(range.start);
+          // Use the handlers Core registers with Hammer (mocked in Node).
+          timeline.timelineListeners.panstart({
+            type: "panstart",
+            target: timeline.dom.centerContainer,
+            center: { x: 0, y: 0 },
+          });
+          assert.equal(range.props.touch.dragging, true);
+          assert.equal(timeline.dom.root.style.cursor, "move");
+
+          const events = [];
+          timeline.on("rangechanged", (event) => events.push(event));
+          if (scenario.disableMove) timeline.setOptions({ moveable: false });
+          if (scenario.blockDrag) range.props.touch.allowDragging = false;
+
+          timeline.timelineListeners[scenario.event]?.({
+            type: scenario.event,
+            target: timeline.dom.centerContainer,
+          });
+
+          assert.equal(range.props.touch.dragging, false);
+          assert.equal(timeline.dom.root.style.cursor, "auto");
+          assert.equal(events.length, scenario.finalEvent ? 1 : 0);
+          if (scenario.finalEvent) {
+            assert.equal(events[0].event.type, scenario.event);
+          }
+
+          const start = new Date(2020, 0, 1);
+          const end = new Date(2020, 0, 8);
+          await new Promise((resolve) => {
+            timeline.setWindow(
+              start,
+              end,
+              { animation: { duration: 10 } },
+              resolve,
+            );
+          });
+          assert.deepEqual(timeline.getWindow(), { start, end });
+        } finally {
+          timeline.destroy();
+        }
+      });
+    }
+  });
+
   describe("xss option", () => {
     const content = '<a href="#" onclick="alert(1)">link</a>';
 
