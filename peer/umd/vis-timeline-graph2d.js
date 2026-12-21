@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-21T08:34:04.294Z
+ * @date    2026-12-21T16:16:12.844Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -18427,8 +18427,11 @@
       }
       previousEnd = itemEnd;
 
-      // Sort by vertical position so we don't have to reconsider past items if we move an item
-      const horizontallyCollidingItems = filterBetween(itemsAlreadyPositioned, i => itemStart < getItemEnd(i) - EPSILON, horizontalOverlapStartIndex, horizontalOverlapEndIndex).toSorted((a, b) => a.top - b.top);
+      // Sort by vertical position so we don't have to reconsider past items if we move an item.
+      // The search range can still hold items that start where this one ends: when items are not
+      // placed in order of start (a custom `order`), an item further right may already be placed.
+      // Such items touch this one without overlapping it, so check both sides.
+      const horizontallyCollidingItems = filterBetween(itemsAlreadyPositioned, i => itemStart < getItemEnd(i) - EPSILON && itemEnd - EPSILON > getItemStart(i), horizontalOverlapStartIndex, horizontalOverlapEndIndex).toSorted((a, b) => a.top - b.top);
 
       // Keep moving the item down until it stops colliding with any other items
       for (let i2 = 0; i2 < horizontallyCollidingItems.length; i2++) {
