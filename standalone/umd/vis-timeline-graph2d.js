@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-21T16:16:12.844Z
+ * @date    2026-12-21T17:09:52.470Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -29708,11 +29708,12 @@
 	        //show all items
 	        const me = this;
 	        if (this.doInnerStack && this.itemSet.options.stackSubgroups) {
+	          // Stack the items visible in the new range, starting from fresh subgroup heights
+	          this.visibleItems = getVisibleItems();
+	          this._updateSubGroupHeights(margin);
 	          // Order the items within each subgroup
 	          const visibleSubgroupsItems = getVisibleItemsGroupedBySubgroup(this.itemSet.options.order);
 	          stackSubgroupsWithInnerStack(visibleSubgroupsItems, margin, this.subgroups);
-	          this.visibleItems = getVisibleItems();
-	          this._updateSubGroupHeights(margin);
 	        } else {
 	          var _context1, _context10, _context11;
 	          this.visibleItems = getVisibleItems();
