@@ -26,6 +26,10 @@
     <p>
       <input type="button" id="add" value="Add custom vertical bar" />
       <input type="text" id="barId" placeholder="custom bar ID" />
+      <label>
+        <input type="checkbox" id="barEditable" checked />
+        can be dragged by the user
+      </label>
     </p>
     <p>
       <input type="button" id="remove" value="Remove custom vertical bar" />
@@ -71,7 +75,8 @@
             customDate.getDate() + 1,
           );
           var barId = document.getElementById("barId").value || undefined;
-          timeline.addCustomTime(customDate, barId);
+          var editable = document.getElementById("barEditable").checked;
+          timeline.addCustomTime(customDate, barId, { editable: editable });
           document.getElementById("barId").value = "";
         } catch (err) {
           console.log(err);

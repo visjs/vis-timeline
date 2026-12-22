@@ -109,4 +109,36 @@ describe("Timeline", () => {
       assert.deepEqual(render(disabled), expectAll(content));
     });
   });
+
+  describe("addCustomTime", () => {
+    const addBar = (options) => {
+      const timeline = new Timeline(document.createElement("div"), []);
+      timeline.addCustomTime(new Date(2020, 0, 10), "bar", options);
+      return timeline;
+    };
+
+    it("should let the user drag the bar by default", () => {
+      const [customTime] = addBar().customTimes;
+
+      assert.ok(customTime.hammer);
+      assert.ok(!customTime.bar.classList.contains("vis-custom-time-fixed"));
+    });
+
+    it("should not let the user drag the bar if editable is false", () => {
+      const timeline = addBar({ editable: false });
+      const [customTime] = timeline.customTimes;
+
+      // The timeline's own editable option is about the items.
+      timeline.setOptions({ editable: true });
+
+      assert.equal(customTime.hammer, undefined);
+      assert.ok(customTime.bar.classList.contains("vis-custom-time-fixed"));
+
+      const time = new Date(2020, 0, 20);
+      timeline.setCustomTime(time, "bar");
+      assert.deepEqual(timeline.getCustomTime("bar"), time);
+      timeline.removeCustomTime("bar");
+      assert.equal(timeline.customTimes.length, 0);
+    });
+  });
 });
