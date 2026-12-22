@@ -6,6 +6,7 @@ import { DataSet } from "vis-data/esnext";
 import ItemSet from "../lib/timeline/component/ItemSet.js";
 import * as DateUtil from "../lib/timeline/DateUtil.js";
 import Range from "../lib/timeline/Range.js";
+import util from "../lib/util.js";
 import TestSupport from "./TestSupport.js";
 
 const internals = {};
@@ -81,6 +82,7 @@ describe("Timeline ItemSet", () => {
         emit: () => {},
       },
       util: {},
+      xss: util.xss,
     };
     return body;
   };

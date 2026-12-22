@@ -807,8 +807,13 @@ function (option, path) {
             available formatting syntax is described in the
             <a href="http://momentjs.com/docs/#/displaying/format/"
               >docs of moment.js</a
-            >. When the year is a separate word, its minus sign stays to the
-            left of the digits even in right-to-left labels.
+            >. The
+            <a href="../../examples/timeline/other/localizationCustom.html"
+              >custom localization example</a
+            >
+            shows how to display a negative year beside an Arabic month name.
+            Select <code>ar</code> and check <strong>Show year −44</strong>
+            to see the minus sign on the left.
             <br />
             You can also use a function format for each label. The function
             accepts as arguments the date, scale and step in that order, and
@@ -1856,7 +1861,8 @@ var options = {
           <td>
             Configure the XSS protection behavior of Timeline, which is always
             enabled by default. This means that most attributes and HTML
-            elements are either removed or escaped before output.
+            elements are either removed or escaped before output. The
+            configuration only applies to the Timeline it is set on.
           </td>
         </tr>
         <tr parent="xss" class="hidden">
@@ -3149,6 +3155,13 @@ var options = {
           </td>
         </tr>
         <tr>
+          <td>Spanish</td>
+          <td>
+            <code>es</code><br />
+            <code>es_ES</code>
+          </td>
+        </tr>
+        <tr>
           <td>Ukrainian</td>
           <td>
             <code>uk</code><br />
@@ -3182,6 +3195,13 @@ var options = {
           <td>
             <code>tr</code><br />
             <code>tr_TR</code>
+          </td>
+        </tr>
+        <tr>
+          <td>Japanese</td>
+          <td>
+            <code>ja</code><br />
+            <code>ja_JP</code>
           </td>
         </tr>
         <tr>
