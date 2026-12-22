@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-21T17:09:52.470Z
+ * @date    2026-12-22T16:39:35.088Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -7499,7 +7499,7 @@ styleInject(css_248z$a);
 var css_248z$9 = ".vis-current-time {\n  background-color: #ff7f6e;\n  width: 2px;\n  z-index: 1;\n  pointer-events: none;\n}\n\n.vis-rolling-mode-btn {\n  height: 40px;\n  width: 40px;\n  position: absolute;\n  top: 7px;\n  right: 20px;\n  border-radius: 50%;\n  font-size: 28px;\n  cursor: pointer;\n  opacity: 0.8;\n  color: white;\n  font-weight: bold;\n  text-align: center;\n  background: #3876c2;\n}\n.vis-rolling-mode-btn:before {\n  content: \"\\26F6\";\n}\n\n.vis-rolling-mode-btn:hover {\n  opacity: 1;\n}\n";
 styleInject(css_248z$9);
 
-var css_248z$8 = ".vis-custom-time {\n  background-color: #6e94ff;\n  width: 2px;\n  cursor: move;\n  z-index: 1;\n}\n\n.vis-custom-time > .vis-custom-time-marker {\n  background-color: inherit;\n  color: white;\n  font-size: 12px;\n  white-space: nowrap;\n  padding: 3px 5px;\n  top: 0px;\n  cursor: initial;\n  z-index: inherit;\n}\n";
+var css_248z$8 = ".vis-custom-time {\n  background-color: #6e94ff;\n  width: 2px;\n  cursor: move;\n  z-index: 1;\n}\n\n.vis-custom-time.vis-custom-time-fixed {\n  cursor: inherit;\n}\n\n.vis-custom-time > .vis-custom-time-marker {\n  background-color: inherit;\n  color: white;\n  font-size: 12px;\n  white-space: nowrap;\n  padding: 3px 5px;\n  top: 0px;\n  cursor: initial;\n  z-index: inherit;\n}\n";
 styleInject(css_248z$8);
 
 var css_248z$7 = ".vis-panel.vis-background.vis-horizontal .vis-grid.vis-horizontal {\n  position: absolute;\n  width: 100%;\n  height: 0;\n  border-bottom: 1px solid;\n}\n\n.vis-panel.vis-background.vis-horizontal .vis-grid.vis-minor {\n  border-color: #e5e5e5;\n}\n\n.vis-panel.vis-background.vis-horizontal .vis-grid.vis-major {\n  border-color: #bfbfbf;\n}\n\n.vis-data-axis .vis-y-axis.vis-major {\n  width: 100%;\n  position: absolute;\n  color: #4d4d4d;\n  white-space: nowrap;\n}\n\n.vis-data-axis .vis-y-axis.vis-major.vis-measure {\n  padding: 0;\n  margin: 0;\n  border: 0;\n  visibility: hidden;\n  width: auto;\n}\n\n.vis-data-axis .vis-y-axis.vis-minor {\n  position: absolute;\n  width: 100%;\n  color: #bebebe;\n  white-space: nowrap;\n}\n\n.vis-data-axis .vis-y-axis.vis-minor.vis-measure {\n  padding: 0;\n  margin: 0;\n  border: 0;\n  visibility: hidden;\n  width: auto;\n}\n\n.vis-data-axis .vis-y-axis.vis-title {\n  position: absolute;\n  color: #4d4d4d;\n  white-space: nowrap;\n  bottom: 20px;\n  text-align: center;\n}\n\n.vis-data-axis .vis-y-axis.vis-title.vis-measure {\n  padding: 0;\n  margin: 0;\n  visibility: hidden;\n  width: auto;\n}\n\n.vis-data-axis .vis-y-axis.vis-title.vis-left {\n  bottom: 0;\n  -webkit-transform-origin: left top;\n  -moz-transform-origin: left top;\n  -ms-transform-origin: left top;\n  -o-transform-origin: left top;\n  transform-origin: left bottom;\n  -webkit-transform: rotate(-90deg);\n  -moz-transform: rotate(-90deg);\n  -ms-transform: rotate(-90deg);\n  -o-transform: rotate(-90deg);\n  transform: rotate(-90deg);\n}\n\n.vis-data-axis .vis-y-axis.vis-title.vis-right {\n  bottom: 0;\n  -webkit-transform-origin: right bottom;\n  -moz-transform-origin: right bottom;\n  -ms-transform-origin: right bottom;\n  -o-transform-origin: right bottom;\n  transform-origin: right bottom;\n  -webkit-transform: rotate(90deg);\n  -moz-transform: rotate(90deg);\n  -ms-transform: rotate(90deg);\n  -o-transform: rotate(90deg);\n  transform: rotate(90deg);\n}\n\n.vis-legend {\n  background-color: rgba(247, 252, 255, 0.65);\n  padding: 5px;\n  border: 1px solid #b3b3b3;\n  box-shadow: 2px 2px 10px rgba(154, 154, 154, 0.55);\n}\n\n.vis-legend-text {\n  /*font-size: 10px;*/\n  white-space: nowrap;\n  display: inline-block;\n}\n";
@@ -30888,6 +30888,7 @@ class CustomTime extends Component {
    *                                  {number | string} id
    *                                  {string} locales
    *                                  {string} locale
+   *                                  {boolean} [editable=true]
    * @constructor CustomTime
    * @extends Component
    */
@@ -30916,6 +30917,10 @@ class CustomTime extends Component {
     } else {
       this.customTime = new Date();
     }
+
+    // Not handled in setOptions(), because that also receives the timeline's own
+    // "editable" option, which is about the items.
+    this.editable = options?.editable !== false;
     this.eventParams = {}; // stores state parameters while dragging the bar
 
     // create the DOM
@@ -30945,6 +30950,9 @@ class CustomTime extends Component {
     const bar = document.createElement("div");
     bar["custom-time"] = this;
     bar.className = `vis-custom-time ${this.options.id || ""}`;
+    if (!this.editable) {
+      bar.classList.add("vis-custom-time-fixed");
+    }
     bar.style.position = "absolute";
     bar.style.top = "0px";
     bar.style.height = "100%";
@@ -30977,6 +30985,8 @@ class CustomTime extends Component {
       drag.attachEvent("onmousewheel", _bindInstanceProperty(onMouseWheel).call(onMouseWheel, this));
     }
     bar.appendChild(drag);
+    if (!this.editable) return;
+
     // attach event listeners
     this.hammer = new modifiedHammer(drag);
     this.hammer.on("panstart", _bindInstanceProperty(_context2 = this._onDragStart).call(_context2, this));
@@ -30997,8 +31007,10 @@ class CustomTime extends Component {
    */
   destroy() {
     this.hide();
-    this.hammer.destroy();
-    this.hammer = null;
+    if (this.hammer) {
+      this.hammer.destroy();
+      this.hammer = null;
+    }
     this.body = null;
   }
 
@@ -42554,9 +42566,12 @@ class Core {
    *                                         If not provided, `new Date()` will
    *                                         be used.
    * @param {number | string} [id=undefined] Id of the new bar. Optional
+   * @param {Object} [options]               Options for the new bar:
+   *                                         {boolean} [editable=true]
+   *                                           Whether the user can drag the bar.
    * @return {number | string}               Returns the id of the new bar
    */
-  addCustomTime(time, id) {
+  addCustomTime(time, id, options) {
     var _context12;
     const timestamp = time !== undefined ? availableUtils.convert(time, "Date") : new Date();
     const exists = _someInstanceProperty(_context12 = this.customTimes).call(_context12, customTime => customTime.options.id === id);
@@ -42566,6 +42581,7 @@ class Core {
     const customTime = new CustomTime(this.body, availableUtils.extend({}, this.options, {
       time: timestamp,
       id,
+      editable: options?.editable,
       snap: this.itemSet ? this.itemSet.options.snap : this.options.snap
     }));
     this.customTimes.push(customTime);

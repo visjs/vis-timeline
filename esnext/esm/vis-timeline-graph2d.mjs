@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-21T17:09:52.470Z
+ * @date    2026-12-22T16:39:35.088Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -2947,6 +2947,7 @@ class CustomTime extends Component {
    *                                  {number | string} id
    *                                  {string} locales
    *                                  {string} locale
+   *                                  {boolean} [editable=true]
    * @constructor CustomTime
    * @extends Component
    */
@@ -2981,6 +2982,10 @@ class CustomTime extends Component {
       this.customTime = new Date();
     }
 
+    // Not handled in setOptions(), because that also receives the timeline's own
+    // "editable" option, which is about the items.
+    this.editable = options?.editable !== false;
+
     this.eventParams = {}; // stores state parameters while dragging the bar
 
     // create the DOM
@@ -3013,6 +3018,9 @@ class CustomTime extends Component {
     const bar = document.createElement("div");
     bar["custom-time"] = this;
     bar.className = `vis-custom-time ${this.options.id || ""}`;
+    if (!this.editable) {
+      bar.classList.add("vis-custom-time-fixed");
+    }
     bar.style.position = "absolute";
     bar.style.top = "0px";
     bar.style.height = "100%";
@@ -3048,6 +3056,9 @@ class CustomTime extends Component {
     }
 
     bar.appendChild(drag);
+
+    if (!this.editable) return;
+
     // attach event listeners
     this.hammer = new modifiedHammer(drag);
     this.hammer.on("panstart", this._onDragStart.bind(this));
@@ -3066,8 +3077,10 @@ class CustomTime extends Component {
   destroy() {
     this.hide();
 
-    this.hammer.destroy();
-    this.hammer = null;
+    if (this.hammer) {
+      this.hammer.destroy();
+      this.hammer = null;
+    }
 
     this.body = null;
   }
@@ -16101,9 +16114,12 @@ class Core {
    *                                         If not provided, `new Date()` will
    *                                         be used.
    * @param {number | string} [id=undefined] Id of the new bar. Optional
+   * @param {Object} [options]               Options for the new bar:
+   *                                         {boolean} [editable=true]
+   *                                           Whether the user can drag the bar.
    * @return {number | string}               Returns the id of the new bar
    */
-  addCustomTime(time, id) {
+  addCustomTime(time, id, options) {
     const timestamp =
       time !== undefined ? availableUtils.convert(time, "Date") : new Date();
 
@@ -16121,6 +16137,7 @@ class Core {
       availableUtils.extend({}, this.options, {
         time: timestamp,
         id,
+        editable: options?.editable,
         snap: this.itemSet ? this.itemSet.options.snap : this.options.snap,
       }),
     );

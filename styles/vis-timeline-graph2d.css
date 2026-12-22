@@ -457,6 +457,10 @@ div.vis-tooltip {
   z-index: 1;
 }
 
+.vis-custom-time.vis-custom-time-fixed {
+  cursor: inherit;
+}
+
 .vis-custom-time > .vis-custom-time-marker {
   background-color: inherit;
   color: white;
