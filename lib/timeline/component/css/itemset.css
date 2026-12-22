@@ -51,9 +51,15 @@
 .vis-label.vis-nested-group.vis-group-level-1 {
   background-color: rgba(0, 0, 0, 0.05);
 }
+.vis-ltr
+  .vis-label.vis-nested-group.vis-group-level-unknown-but-gte1
+  .vis-inner,
 .vis-ltr .vis-label.vis-nested-group.vis-group-level-1 .vis-inner {
   padding-left: 15px;
 }
+.vis-rtl
+  .vis-label.vis-nested-group.vis-group-level-unknown-but-gte1
+  .vis-inner,
 .vis-rtl .vis-label.vis-nested-group.vis-group-level-1 .vis-inner {
   padding-right: 15px;
 }
@@ -139,10 +145,6 @@
 }
 .vis-rtl .vis-label.vis-nested-group .vis-inner {
   padding-right: 150px;
-}
-
-.vis-group-level-unknown-but-gte1 {
-  border: 1px solid red;
 }
 
 /* expanded/collapsed indicators */
