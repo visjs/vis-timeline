@@ -1,7 +1,7 @@
 import assert from "node:assert";
 
 import jsdom_global from "jsdom-global";
-import { DataSet } from "vis-data/esnext";
+import { DataSet, DataView } from "vis-data/esnext";
 
 import ItemSet from "../lib/timeline/component/ItemSet.js";
 import * as DateUtil from "../lib/timeline/DateUtil.js";
@@ -80,6 +80,7 @@ describe("Timeline ItemSet", () => {
           return {};
         },
         emit: () => {},
+        off: () => {},
       },
       util: {},
       xss: util.xss,
@@ -134,6 +135,64 @@ describe("Timeline ItemSet", () => {
     itemset.setItems(internals.testitems);
     assert.equal(itemset.getItems().length, 2);
     assert.deepEqual(itemset.getItems(), internals.testitems);
+  });
+
+  it("renders clustered items when expanding a collapsed nested group", () => {
+    const body = getBasicBody();
+    const rangeBody = TestSupport.buildSimpleTimelineRangeBody();
+    rangeBody.domProps.scrollTop = 0;
+    body.domProps.center.width = rangeBody.dom.center.clientWidth;
+    body.range = new Range(rangeBody);
+    body.range.setRange(0, 100000);
+    body.util.toScreen = (time) =>
+      (time - body.range.start) / body.range.getMillisecondsPerPixel();
+
+    const itemset = new ItemSet(body, { cluster: { maxItems: 1 } });
+    const groups = new DataSet([
+      { id: 1, nestedGroups: [2], showNested: false },
+      { id: 2 },
+    ]);
+    itemset.setGroups(
+      new DataView(groups, { filter: (group) => group.visible !== false }),
+    );
+    itemset.setItems(
+      new DataSet([
+        { id: 1, group: 2, start: new Date(50000), content: "A" },
+        { id: 2, group: 2, start: new Date(51000), content: "B" },
+      ]),
+    );
+    itemset.redraw();
+    const foreground = itemset.dom.foreground;
+    assert.equal(foreground.querySelector(".vis-item"), null);
+
+    const assertCluster = () => {
+      const child = itemset.groups[2];
+      const cluster = itemset.items[1].cluster;
+      assert.strictEqual(cluster.parent, child);
+      assert.strictEqual(itemset.items[2].cluster, cluster);
+      assert.strictEqual(cluster.dom.box.parentNode, child.dom.foreground);
+      assert.equal(foreground.querySelectorAll(".vis-item").length, 1);
+    };
+    const toggle = () => {
+      itemset.toggleGroupShowNested(itemset.groups[1]);
+      itemset.redraw();
+    };
+    toggle();
+    assertCluster();
+
+    body.range.setRange(45000, 55000);
+    itemset.redraw();
+    assert.equal(foreground.querySelector(".vis-cluster"), null);
+    assert.equal(foreground.querySelectorAll(".vis-box").length, 2);
+
+    body.range.setRange(0, 100000);
+    itemset.redraw();
+    assertCluster();
+
+    toggle();
+    assert.equal(foreground.querySelector(".vis-item"), null);
+    toggle();
+    assertCluster();
   });
 
   describe("adding items in the visible range", () => {
