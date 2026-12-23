@@ -71,6 +71,7 @@ describe("Timeline ItemSet", function () {
         on: function () {
           return {};
         },
+        off: function () {},
         emit: function () {},
       },
       util: {},
@@ -361,6 +362,75 @@ describe("Timeline ItemSet", function () {
       height = 40;
       itemset.redraw();
       expect([cluster.width, cluster.height]).toEqual([50, 40]);
+    });
+  });
+
+  describe("changing templates with setOptions", function () {
+    const createItemSet = (options) => {
+      const body = getBasicBody();
+      body.range = internals.testrange;
+      body.util.toScreen = () => 0;
+      const itemset = new ItemSet(body, options);
+      itemset.setGroups(new DataSet([{ id: "a", content: "Group A" }]));
+      itemset.setItems(
+        new DataSet([
+          {
+            id: 1,
+            content: "Item 1",
+            group: "a",
+            start: internals.testrange.start,
+            end: internals.testrange.end,
+          },
+        ]),
+      );
+      return itemset;
+    };
+
+    it("should apply template to the existing items", function ({ expect }) {
+      const itemset = createItemSet({});
+      const { content } = itemset.items[1].dom;
+      expect(content.textContent).toBe("Item 1");
+
+      itemset.setOptions({ template: (item) => `New ${item.content}` });
+      expect(content.textContent).toBe("New Item 1");
+
+      itemset.setOptions({ template: undefined });
+      expect(content.textContent).toBe("Item 1");
+    });
+
+    it("should apply visibleFrameTemplate to the existing items", function ({
+      expect,
+    }) {
+      const itemset = createItemSet({ visibleFrameTemplate: () => "Old" });
+      const { visibleFrame } = itemset.items[1].dom;
+      expect(visibleFrame.textContent).toBe("Old");
+
+      itemset.setOptions({ visibleFrameTemplate: () => "New" });
+      expect(visibleFrame.textContent).toBe("New");
+    });
+
+    it("should apply groupTemplate to the existing groups", function ({
+      expect,
+    }) {
+      const itemset = createItemSet({});
+      const { inner } = itemset.groups.a.dom;
+      expect(inner.textContent).toBe("Group A");
+
+      itemset.setOptions({ groupTemplate: (group) => `New ${group.content}` });
+      expect(inner.textContent).toBe("New Group A");
+    });
+
+    it("should not render again if the templates are the same", function ({
+      expect,
+    }) {
+      let calls = 0;
+      const template = () => String(++calls);
+      const groupTemplate = () => String(++calls);
+      const itemset = createItemSet({ template, groupTemplate });
+
+      const callsBefore = calls;
+      itemset.setOptions({ template, groupTemplate, stack: false });
+      expect(calls).toBe(callsBefore);
     });
   });
 });
