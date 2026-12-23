@@ -167,12 +167,3 @@
 .vis-rtl .vis-label:not(.vis-nesting-group):not(.vis-group-level-0) {
   padding-right: 15px;
 }
-
-.vis-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 10;
-}
