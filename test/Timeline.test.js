@@ -66,6 +66,21 @@ describe("Timeline", () => {
     assert(dataSet.get(selectedIds[0]).fooid === 2);
   });
 
+  it("fit() should not zoom in on a single item with end: null", () => {
+    const timeline = new Timeline(document.createElement("div"), [
+      { id: 1, start: new Date(2020, 0, 10), end: null },
+    ]);
+    timeline.setWindow(new Date(2020, 0, 1), new Date(2020, 0, 5), {
+      animation: false,
+    });
+    timeline.fit({ animation: false });
+
+    assert.deepEqual(timeline.getWindow(), {
+      start: new Date(2020, 0, 8),
+      end: new Date(2020, 0, 12),
+    });
+  });
+
   describe("xss option", () => {
     const content = '<a href="#" onclick="alert(1)">link</a>';
 
