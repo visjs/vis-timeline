@@ -79,6 +79,7 @@ describe("Timeline ItemSet", () => {
         on: () => {
           return {};
         },
+        off: () => {},
         emit: () => {},
       },
       util: {},
@@ -155,6 +156,69 @@ describe("Timeline ItemSet", () => {
       // Showing on add renders and measures each item before it is clustered.
       const itemset = addInRange({ cluster: { maxItems: 1 } });
       assert.equal(itemset.items[1].displayed, false);
+    });
+  });
+
+  describe("changing templates with setOptions", () => {
+    const createItemSet = (options) => {
+      const body = getBasicBody();
+      body.range = internals.testrange;
+      body.util.toScreen = () => 0;
+      const itemset = new ItemSet(body, options);
+      itemset.setGroups(new DataSet([{ id: "a", content: "Group A" }]));
+      itemset.setItems(
+        new DataSet([
+          {
+            id: 1,
+            content: "Item 1",
+            group: "a",
+            start: internals.testrange.start,
+            end: internals.testrange.end,
+          },
+        ]),
+      );
+      return itemset;
+    };
+
+    it("should apply template to the existing items", () => {
+      const itemset = createItemSet({});
+      const { content } = itemset.items[1].dom;
+      assert.equal(content.textContent, "Item 1");
+
+      itemset.setOptions({ template: (item) => `New ${item.content}` });
+      assert.equal(content.textContent, "New Item 1");
+
+      itemset.setOptions({ template: undefined });
+      assert.equal(content.textContent, "Item 1");
+    });
+
+    it("should apply visibleFrameTemplate to the existing items", () => {
+      const itemset = createItemSet({ visibleFrameTemplate: () => "Old" });
+      const { visibleFrame } = itemset.items[1].dom;
+      assert.equal(visibleFrame.textContent, "Old");
+
+      itemset.setOptions({ visibleFrameTemplate: () => "New" });
+      assert.equal(visibleFrame.textContent, "New");
+    });
+
+    it("should apply groupTemplate to the existing groups", () => {
+      const itemset = createItemSet({});
+      const { inner } = itemset.groups.a.dom;
+      assert.equal(inner.textContent, "Group A");
+
+      itemset.setOptions({ groupTemplate: (group) => `New ${group.content}` });
+      assert.equal(inner.textContent, "New Group A");
+    });
+
+    it("should not render again if the templates are the same", () => {
+      let calls = 0;
+      const template = () => String(++calls);
+      const groupTemplate = () => String(++calls);
+      const itemset = createItemSet({ template, groupTemplate });
+
+      const callsBefore = calls;
+      itemset.setOptions({ template, groupTemplate, stack: false });
+      assert.equal(calls, callsBefore);
     });
   });
 });
