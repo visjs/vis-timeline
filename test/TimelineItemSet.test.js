@@ -79,6 +79,7 @@ describe("Timeline ItemSet", () => {
         on: () => {
           return {};
         },
+        off: () => {},
         emit: () => {},
       },
       util: {},
@@ -155,6 +156,103 @@ describe("Timeline ItemSet", () => {
       // Showing on add renders and measures each item before it is clustered.
       const itemset = addInRange({ cluster: { maxItems: 1 } });
       assert.equal(itemset.items[1].displayed, false);
+    });
+  });
+
+  describe("selecting with the shift key", () => {
+    const at = (ms) => new Date(internals.testrange.start + ms);
+
+    /**
+     * Create an item set with two clusters (1, 2 and 5, 6) and the items 3, 4
+     * in between, then click on the given elements with the shift key pressed.
+     * @param {object} options
+     * @param {Array.<Function>} getClicked - Get what to click on.
+     * @returns {Array} The ids of the selected items, clusters are replaced by
+     * the ids of the items they consist of.
+     */
+    const shiftClick = (options, ...getClicked) => {
+      const body = getBasicBody();
+      body.domProps.center.width = 500;
+      body.range = internals.testrange;
+      body.util.toScreen = (time) => time - internals.testrange.start;
+      const itemset = new ItemSet(body, {
+        cluster: { maxItems: 1 },
+        multiselect: true,
+        ...options,
+      });
+      itemset.setGroups(new DataSet([{ id: "a" }, { id: "b" }]));
+      itemset.setItems(
+        new DataSet([
+          { id: 1, group: "a", content: "1", type: "point", start: at(100) },
+          { id: 2, group: "a", content: "2", type: "point", start: at(101) },
+          { id: 3, group: "a", content: "3", type: "point", start: at(400) },
+          { id: 4, group: "b", content: "4", type: "point", start: at(500) },
+          { id: 5, group: "b", content: "5", type: "point", start: at(800) },
+          { id: 6, group: "b", content: "6", type: "point", start: at(801) },
+        ]),
+      );
+      itemset.redraw();
+      assert.equal(itemset.clusters.length, 2);
+
+      for (const getItem of getClicked) {
+        itemset._onSelectItem({
+          srcEvent: { shiftKey: true },
+          target: { "vis-item": getItem(itemset) },
+        });
+      }
+
+      return itemset
+        .getSelection()
+        .map((id) => itemset.getItemById(id))
+        .map((item) =>
+          item.isCluster ? item.data.items.map(({ id }) => id) : item.id,
+        );
+    };
+
+    const item = (id) => (itemset) => itemset.items[id];
+    const clusterOf = (id) => (itemset) => itemset.items[id].cluster;
+
+    it("should select the cluster and the items in it", () => {
+      assert.deepEqual(shiftClick({}, clusterOf(1)), [[1, 2], 1, 2]);
+    });
+
+    it("should not select the cluster twice", () => {
+      assert.deepEqual(shiftClick({}, clusterOf(1), clusterOf(1)), [
+        [1, 2],
+        1,
+        2,
+      ]);
+    });
+
+    it("should select everything between an item and a cluster", () => {
+      assert.deepEqual(shiftClick({}, item(3), clusterOf(5)), [
+        [5, 6],
+        3,
+        4,
+        5,
+        6,
+      ]);
+    });
+
+    it("should select everything between a cluster and an item", () => {
+      assert.deepEqual(shiftClick({}, clusterOf(1), item(4)), [
+        [1, 2],
+        1,
+        2,
+        3,
+        4,
+      ]);
+    });
+
+    it("should stay in the group with multiselectPerGroup", () => {
+      const options = { multiselectPerGroup: true };
+      assert.deepEqual(shiftClick(options, item(3), clusterOf(1)), [
+        [1, 2],
+        1,
+        2,
+        3,
+      ]);
+      assert.deepEqual(shiftClick(options, item(3), clusterOf(5)), [3]);
     });
   });
 });
