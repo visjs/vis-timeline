@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { readFileSync } from "node:fs";
 
 import jsdom_global from "jsdom-global";
 import { DataSet } from "vis-data/esnext";
@@ -107,6 +108,44 @@ describe("Timeline", () => {
         expectAll('<a onclick="alert(1)">link</a>'),
       );
       assert.deepEqual(render(disabled), expectAll(content));
+    });
+  });
+
+  describe("item styles", () => {
+    const css = readFileSync(
+      new URL("../lib/timeline/component/css/itemset.css", import.meta.url),
+      "utf8",
+    );
+
+    ["center", "right"].forEach((textAlign) => {
+      it(`should not inherit text-align: ${textAlign} from the page`, () => {
+        const style = document.createElement("style");
+        style.textContent = css;
+        const container = document.createElement("div");
+        container.style.textAlign = textAlign;
+        document.body.append(style, container);
+
+        const timeline = new Timeline(container, [
+          { id: 1, content: "box", start: new Date(2020, 0, 1) },
+        ]);
+        const item = timeline.itemSet.items[1];
+        item.redraw();
+        const { box, line, dot } = item.dom;
+
+        // The elements are moved from their static position, which depends on
+        // the text-align of the parent.
+        [box, line, dot].forEach((element) => {
+          assert.equal(
+            getComputedStyle(element.parentElement).textAlign,
+            "start",
+            element.className,
+          );
+        });
+
+        timeline.destroy();
+        container.remove();
+        style.remove();
+      });
     });
   });
 
