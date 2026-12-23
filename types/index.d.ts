@@ -542,6 +542,8 @@ export interface Graph2dOptions {
   format?: any; // TODO
   graphHeight?: HeightWidthType;
   height?: HeightWidthType;
+  horizontalScroll?: boolean;
+  horizontalScrollInvert?: boolean;
   hiddenDates?: any; // TODO
   legend?: Graph2dLegendOption;
   locale?: string;
