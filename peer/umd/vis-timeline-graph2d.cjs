@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-24T03:08:50.533Z
+ * @date    2026-12-24T10:12:08.691Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -19907,6 +19907,14 @@
     deleteSelected: "Pašalinti pasirinktą"
   };
   const lt_LT = lt;
+
+  // Hungarian
+  const hu = {
+    current: "aktuális",
+    time: "idő",
+    deleteSelected: "Kijelölt törlése"
+  };
+  const hu_HU = hu;
   const locales = {
     en,
     en_EN,
@@ -19942,6 +19950,8 @@
     ja_JP,
     lt,
     lt_LT,
+    hu,
+    hu_HU,
     sv,
     sv_SE,
     nb,

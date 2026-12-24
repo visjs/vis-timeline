@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-24T03:09:46.804Z
+ * @date    2026-12-24T10:13:08.670Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -6336,6 +6336,143 @@ function requireFr () {
 }
 
 requireFr();
+
+var hu$2 = {exports: {}};
+
+var hu$1 = hu$2.exports;
+
+var hasRequiredHu;
+
+function requireHu () {
+	if (hasRequiredHu) return hu$2.exports;
+	hasRequiredHu = 1;
+	(function (module, exports) {
+(function (global, factory) {
+		   typeof commonjsRequire === 'function' ? factory(requireMoment()) :
+		   factory(global.moment);
+		}(hu$1, (function (moment) {
+		    //! moment.js locale configuration
+
+		    var weekEndings =
+		        'vasárnap hétfőn kedden szerdán csütörtökön pénteken szombaton'.split(' ');
+		    function translate(number, withoutSuffix, key, isFuture) {
+		        var num = number;
+		        switch (key) {
+		            case 's':
+		                return isFuture || withoutSuffix
+		                    ? 'néhány másodperc'
+		                    : 'néhány másodperce';
+		            case 'ss':
+		                return (
+		                    num + (isFuture || withoutSuffix ? ' másodperc' : ' másodperce')
+		                );
+		            case 'm':
+		                return 'egy' + (isFuture || withoutSuffix ? ' perc' : ' perce');
+		            case 'mm':
+		                return num + (isFuture || withoutSuffix ? ' perc' : ' perce');
+		            case 'h':
+		                return 'egy' + (isFuture || withoutSuffix ? ' óra' : ' órája');
+		            case 'hh':
+		                return num + (isFuture || withoutSuffix ? ' óra' : ' órája');
+		            case 'd':
+		                return 'egy' + (isFuture || withoutSuffix ? ' nap' : ' napja');
+		            case 'dd':
+		                return num + (isFuture || withoutSuffix ? ' nap' : ' napja');
+		            case 'M':
+		                return 'egy' + (isFuture || withoutSuffix ? ' hónap' : ' hónapja');
+		            case 'MM':
+		                return num + (isFuture || withoutSuffix ? ' hónap' : ' hónapja');
+		            case 'y':
+		                return 'egy' + (isFuture || withoutSuffix ? ' év' : ' éve');
+		            case 'yy':
+		                return num + (isFuture || withoutSuffix ? ' év' : ' éve');
+		        }
+		        return '';
+		    }
+		    function week(isFuture) {
+		        return (
+		            (isFuture ? '' : '[múlt] ') +
+		            '[' +
+		            weekEndings[this.day()] +
+		            '] LT[-kor]'
+		        );
+		    }
+
+		    var hu = moment.defineLocale('hu', {
+		        months: 'január_február_március_április_május_június_július_augusztus_szeptember_október_november_december'.split(
+		            '_'
+		        ),
+		        monthsShort:
+		            'jan._feb._márc._ápr._máj._jún._júl._aug._szept._okt._nov._dec.'.split(
+		                '_'
+		            ),
+		        monthsParseExact: true,
+		        weekdays: 'vasárnap_hétfő_kedd_szerda_csütörtök_péntek_szombat'.split('_'),
+		        weekdaysShort: 'vas_hét_kedd_sze_csüt_pén_szo'.split('_'),
+		        weekdaysMin: 'v_h_k_sze_cs_p_szo'.split('_'),
+		        longDateFormat: {
+		            LT: 'H:mm',
+		            LTS: 'H:mm:ss',
+		            L: 'YYYY.MM.DD.',
+		            LL: 'YYYY. MMMM D.',
+		            LLL: 'YYYY. MMMM D. H:mm',
+		            LLLL: 'YYYY. MMMM D., dddd H:mm',
+		        },
+		        meridiemParse: /de|du/i,
+		        isPM: function (input) {
+		            return input.charAt(1).toLowerCase() === 'u';
+		        },
+		        meridiem: function (hours, minutes, isLower) {
+		            if (hours < 12) {
+		                return isLower === true ? 'de' : 'DE';
+		            } else {
+		                return isLower === true ? 'du' : 'DU';
+		            }
+		        },
+		        calendar: {
+		            sameDay: '[ma] LT[-kor]',
+		            nextDay: '[holnap] LT[-kor]',
+		            nextWeek: function () {
+		                return week.call(this, true);
+		            },
+		            lastDay: '[tegnap] LT[-kor]',
+		            lastWeek: function () {
+		                return week.call(this, false);
+		            },
+		            sameElse: 'L',
+		        },
+		        relativeTime: {
+		            future: '%s múlva',
+		            past: '%s',
+		            s: translate,
+		            ss: translate,
+		            m: translate,
+		            mm: translate,
+		            h: translate,
+		            hh: translate,
+		            d: translate,
+		            dd: translate,
+		            M: translate,
+		            MM: translate,
+		            y: translate,
+		            yy: translate,
+		        },
+		        dayOfMonthOrdinalParse: /\d{1,2}\./,
+		        ordinal: '%d.',
+		        week: {
+		            dow: 1, // Monday is the first day of the week.
+		            doy: 4, // The week that contains Jan 4th is the first week of the year.
+		        },
+		    });
+
+		    return hu;
+
+		}))); 
+	} ());
+	return hu$2.exports;
+}
+
+requireHu();
 
 var it$2 = {exports: {}};
 
@@ -30588,6 +30725,14 @@ const lt = {
   deleteSelected: "Pašalinti pasirinktą"
 };
 const lt_LT = lt;
+
+// Hungarian
+const hu = {
+  current: "aktuális",
+  time: "idő",
+  deleteSelected: "Kijelölt törlése"
+};
+const hu_HU = hu;
 const locales = {
   en,
   en_EN,
@@ -30623,6 +30768,8 @@ const locales = {
   ja_JP,
   lt,
   lt_LT,
+  hu,
+  hu_HU,
   sv,
   sv_SE,
   nb,
