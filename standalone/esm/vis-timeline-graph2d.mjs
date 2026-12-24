@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-24T10:12:08.691Z
+ * @date    2026-12-24T23:25:56.827Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -21264,7 +21264,7 @@ function selectiveDeepExtend(props, a, b) {
     const prop = props[p];
     if (Object.prototype.hasOwnProperty.call(b, prop)) {
       if (b[prop] && b[prop].constructor === Object) {
-        if (a[prop] === undefined) {
+        if (a[prop] === undefined || a[prop] === null) {
           a[prop] = {};
         }
         if (a[prop].constructor === Object) {
@@ -21310,7 +21310,7 @@ function selectiveNotDeepExtend(propsToExclude, a, b) {
       continue;
     } // In exclusion list, skip
     if (b[prop] && b[prop].constructor === Object) {
-      if (a[prop] === undefined) {
+      if (a[prop] === undefined || a[prop] === null) {
         a[prop] = {};
       }
       if (a[prop].constructor === Object) {
