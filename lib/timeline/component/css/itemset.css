@@ -4,6 +4,10 @@
   margin: 0;
 
   box-sizing: border-box;
+
+  /* Items are translated from their static position, which text-align affects.
+     Do not inherit it from the page. */
+  text-align: start;
 }
 
 .vis-itemset .vis-background,
@@ -20,6 +24,9 @@
   height: 0;
   left: 0;
   z-index: 1;
+
+  /* See .vis-itemset, this one holds the dots of the box items. */
+  text-align: start;
 }
 
 .vis-foreground .vis-group {
