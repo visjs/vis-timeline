@@ -1935,8 +1935,14 @@ var options = {
           <td><code>315360000000000</code></td>
           <td>
             Set a maximum zoom interval for the visible range in milliseconds.
-            It will not be possible to zoom out further than this maximum.
-            Default value equals about 10000 years.
+            It will not be possible to zoom out further than this maximum. The
+            default is about 10,000 years. To show a 30,000-year range with
+            automatic year ticks, set <code>zoomMax</code> to the duration of
+            the range.
+            <pre class="prettyprint lang-js">
+var start = new Date(-28000, 0, 1);
+var end = new Date(2000, 0, 1);
+var options = { start: start, end: end, zoomMax: end - start };</pre>
           </td>
         </tr>
 
