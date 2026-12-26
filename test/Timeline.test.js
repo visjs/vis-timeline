@@ -22,6 +22,83 @@ describe("Timeline", () => {
     internals.jsdom();
   });
 
+  describe("doubleClick", () => {
+    let timeline;
+    let events;
+
+    beforeEach(() => {
+      timeline = new Timeline(document.createElement("div"), []);
+      // jsdom does not lay out the time axis.
+      timeline.timeAxis.step = { scale: "day", step: 1 };
+      events = [];
+      timeline.on("doubleClick", (properties) => events.push(properties));
+    });
+
+    afterEach(() => timeline.destroy());
+
+    function doubleTap() {
+      const srcEvent = new window.PointerEvent("pointerup", {
+        pointerType: "touch",
+        clientX: 42,
+        clientY: 17,
+      });
+      timeline.dom.center.dispatchEvent(srcEvent);
+      timeline.emit("doubletap", { pointerType: "touch", srcEvent });
+      return srcEvent;
+    }
+
+    it("reports a touch double tap even without a native dblclick", () => {
+      const srcEvent = doubleTap();
+      assert.equal(events.length, 1);
+      assert.strictEqual(events[0].event, srcEvent);
+      assert.equal(events[0].what, "background");
+      assert.equal(events[0].x, 42);
+      assert.equal(events[0].y, 17);
+    });
+
+    it("uses the released touch for coordinates on touchend", () => {
+      const srcEvent = new window.TouchEvent("touchend", {
+        changedTouches: [
+          {
+            target: timeline.dom.center,
+            clientX: 42,
+            clientY: 17,
+            pageX: 52,
+            pageY: 27,
+          },
+        ],
+      });
+      timeline.emit("doubletap", { pointerType: "touch", srcEvent });
+
+      assert.equal(events.length, 1);
+      assert.strictEqual(events[0].event, srcEvent);
+      assert.equal(events[0].x, 42);
+      assert.equal(events[0].pageX, 52);
+      assert.equal(events[0].pageY, 27);
+    });
+
+    it("ignores a native dblclick for the same touch gesture", () => {
+      const srcEvent = doubleTap();
+      timeline.dom.root.dispatchEvent(
+        new window.MouseEvent("dblclick", { detail: 2 }),
+      );
+      assert.equal(events.length, 1);
+      assert.strictEqual(events[0].event, srcEvent);
+    });
+
+    it("keeps native mouse double clicks after a touch without a dblclick", () => {
+      doubleTap();
+      events.length = 0;
+      timeline.emit("touch", { pointerType: "mouse" });
+      timeline.emit("doubletap", { pointerType: "mouse" });
+      assert.equal(events.length, 0);
+      const dblclick = new window.MouseEvent("dblclick", { detail: 2 });
+      timeline.dom.root.dispatchEvent(dblclick);
+      assert.equal(events.length, 1);
+      assert.strictEqual(events[0].event, dblclick);
+    });
+  });
+
   it("should not throw when updating data in close succession", (done) => {
     const timeline = new Timeline(document.createElement("div"), []);
 
