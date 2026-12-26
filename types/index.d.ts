@@ -229,9 +229,16 @@ export interface TimelineOrientationOption {
   item?: string;
 }
 
+export type TimelineTimeAxisClassNameFunction = (
+  date: Date,
+  scale: TimelineTimeAxisScaleType,
+  step: number,
+) => string | null | undefined;
+
 export interface TimelineTimeAxisOption {
   scale?: TimelineTimeAxisScaleType;
   step?: number;
+  className?: TimelineTimeAxisClassNameFunction | null;
 }
 
 export interface TimelineRollingModeOption {
