@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-26T13:59:15.501Z
+ * @date    2026-12-26T14:34:28.238Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -36806,7 +36806,7 @@ class TimeStep {
     let clone = moment$2(date);
     if (scale == "year") {
       const year = clone.year() + Math.round(clone.month() / 12);
-      clone = clone.year(Math.round(year / step) * step).month(0).date(0).hours(0).minutes(0).seconds(0).milliseconds(0);
+      clone = clone.year(Math.round(year / step) * step).month(0).date(1).hours(0).minutes(0).seconds(0).milliseconds(0);
     } else if (scale == "month") {
       if (clone.date() > 15) {
         clone = clone.date(1).add(1, "month"); // important: first set Date to 1, after that change the month.
