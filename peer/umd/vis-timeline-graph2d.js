@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-26T11:13:21.147Z
+ * @date    2026-12-26T13:59:15.501Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -5582,6 +5582,167 @@
   var keysExports = requireKeys();
   var _Object$keys = /*@__PURE__*/getDefaultExportFromCjs(keysExports);
 
+  var es_object_values = {};
+
+  var ieNullPrototypeBug;
+  var hasRequiredIeNullPrototypeBug;
+
+  function requireIeNullPrototypeBug () {
+  	if (hasRequiredIeNullPrototypeBug) return ieNullPrototypeBug;
+  	hasRequiredIeNullPrototypeBug = 1;
+  	var DESCRIPTORS = /*@__PURE__*/ requireDescriptors();
+  	var fails = /*@__PURE__*/ requireFails();
+
+  	// TODO: remove in core-js@4
+  	// IE10 cannot get descriptors of integer keys on some null-prototype objects.
+  	ieNullPrototypeBug = DESCRIPTORS && fails(function () {
+  	  // eslint-disable-next-line es/no-object-create -- required for testing
+  	  var object = Object.create(null);
+  	  object[2] = 2;
+  	  // eslint-disable-next-line es/no-object-getownpropertydescriptor -- required for testing
+  	  return !Object.getOwnPropertyDescriptor(object, 2);
+  	});
+  	return ieNullPrototypeBug;
+  }
+
+  var objectToArray;
+  var hasRequiredObjectToArray;
+
+  function requireObjectToArray () {
+  	if (hasRequiredObjectToArray) return objectToArray;
+  	hasRequiredObjectToArray = 1;
+  	var DESCRIPTORS = /*@__PURE__*/ requireDescriptors();
+  	var V8_NAMES_ORDER_BUG = /*@__PURE__*/ requireV8NamesOrderBug();
+  	var IE_NULL_PROTOTYPE_BUG = /*@__PURE__*/ requireIeNullPrototypeBug();
+  	var uncurryThis = /*@__PURE__*/ requireFunctionUncurryThis();
+  	var getOwnPropertyDescriptorModule = /*@__PURE__*/ requireObjectGetOwnPropertyDescriptor();
+  	var getOwnPropertyNamesModule = /*@__PURE__*/ requireObjectGetOwnPropertyNames();
+  	var objectKeys = /*@__PURE__*/ requireObjectKeys();
+  	var objectGetPrototypeOf = /*@__PURE__*/ requireObjectGetPrototypeOf();
+  	var toIndexedObject = /*@__PURE__*/ requireToIndexedObject();
+
+  	var push = uncurryThis([].push);
+
+  	// `Object.{ entries, values }` methods implementation
+  	var createMethod = function (TO_ENTRIES) {
+  	  return function (it) {
+  	    var O = toIndexedObject(it);
+  	    var IE_WORKAROUND = IE_NULL_PROTOTYPE_BUG && objectGetPrototypeOf(O) === null;
+  	    var keys = DESCRIPTORS && !V8_NAMES_ORDER_BUG ? getOwnPropertyNamesModule.f(O) : objectKeys(O);
+  	    var length = keys.length;
+  	    var i = 0;
+  	    var result = [];
+  	    var key, descriptor;
+  	    while (length > i) {
+  	      key = keys[i++];
+  	      descriptor = DESCRIPTORS && getOwnPropertyDescriptorModule.f(O, key);
+  	      if (!DESCRIPTORS || (descriptor ? descriptor.enumerable : IE_WORKAROUND && key in O)) {
+  	        push(result, TO_ENTRIES ? [key, O[key]] : O[key]);
+  	      }
+  	    }
+  	    return result;
+  	  };
+  	};
+
+  	objectToArray = {
+  	  // `Object.entries` method
+  	  // https://tc39.es/ecma262/#sec-object.entries
+  	  entries: createMethod(true),
+  	  // `Object.values` method
+  	  // https://tc39.es/ecma262/#sec-object.values
+  	  values: createMethod(false)
+  	};
+  	return objectToArray;
+  }
+
+  var objectEnumerationBug;
+  var hasRequiredObjectEnumerationBug;
+
+  function requireObjectEnumerationBug () {
+  	if (hasRequiredObjectEnumerationBug) return objectEnumerationBug;
+  	hasRequiredObjectEnumerationBug = 1;
+  	var DESCRIPTORS = /*@__PURE__*/ requireDescriptors();
+  	var fails = /*@__PURE__*/ requireFails();
+
+  	// eslint-disable-next-line es/no-object-defineproperty -- required for testing
+  	var defineProperty = Object.defineProperty;
+
+  	// Rhino skips keys that become enumerable, and Edge can copy keys that become non-enumerable.
+  	objectEnumerationBug = function (METHOD_NAME) {
+  	  var method = Object[METHOD_NAME];
+  	  return !method || DESCRIPTORS && fails(function () {
+  	    var read = '';
+  	    var source = { a: 1, b: 2, c: 3 };
+  	    defineProperty(source, 'b', { enumerable: false });
+  	    defineProperty(source, 'a', { get: function () {
+  	      defineProperty(source, 'b', { enumerable: true, get: function () { read += 'b'; } });
+  	      defineProperty(source, 'c', { enumerable: false, get: function () { read += 'c'; } });
+  	    } });
+  	    if (METHOD_NAME === 'assign') method({}, source);
+  	    else method(source);
+  	    return read !== 'b';
+  	  });
+  	};
+  	return objectEnumerationBug;
+  }
+
+  var hasRequiredEs_object_values;
+
+  function requireEs_object_values () {
+  	if (hasRequiredEs_object_values) return es_object_values;
+  	hasRequiredEs_object_values = 1;
+  	var $ = /*@__PURE__*/ require_export();
+  	var $values = /*@__PURE__*/ requireObjectToArray().values;
+  	var objectEnumerationBug = /*@__PURE__*/ requireObjectEnumerationBug();
+
+  	// `Object.values` method
+  	// https://tc39.es/ecma262/#sec-object.values
+  	$({ target: 'Object', stat: true, forced: objectEnumerationBug('values') }, {
+  	  values: function values(O) {
+  	    return $values(O);
+  	  }
+  	});
+  	return es_object_values;
+  }
+
+  var values$2;
+  var hasRequiredValues$2;
+
+  function requireValues$2 () {
+  	if (hasRequiredValues$2) return values$2;
+  	hasRequiredValues$2 = 1;
+  	requireEs_object_values();
+  	var path = /*@__PURE__*/ requirePath();
+
+  	values$2 = path.Object.values;
+  	return values$2;
+  }
+
+  var values$1;
+  var hasRequiredValues$1;
+
+  function requireValues$1 () {
+  	if (hasRequiredValues$1) return values$1;
+  	hasRequiredValues$1 = 1;
+  	var parent = /*@__PURE__*/ requireValues$2();
+
+  	values$1 = parent;
+  	return values$1;
+  }
+
+  var values;
+  var hasRequiredValues;
+
+  function requireValues () {
+  	if (hasRequiredValues) return values;
+  	hasRequiredValues = 1;
+  	values = /*@__PURE__*/ requireValues$1();
+  	return values;
+  }
+
+  var valuesExports = requireValues();
+  var _Object$values = /*@__PURE__*/getDefaultExportFromCjs(valuesExports);
+
   var es_array_includes = {};
 
   var hasRequiredEs_array_includes;
@@ -7966,58 +8127,6 @@
 
   var es_object_assign = {};
 
-  var ieNullPrototypeBug;
-  var hasRequiredIeNullPrototypeBug;
-
-  function requireIeNullPrototypeBug () {
-  	if (hasRequiredIeNullPrototypeBug) return ieNullPrototypeBug;
-  	hasRequiredIeNullPrototypeBug = 1;
-  	var DESCRIPTORS = /*@__PURE__*/ requireDescriptors();
-  	var fails = /*@__PURE__*/ requireFails();
-
-  	// TODO: remove in core-js@4
-  	// IE10 cannot get descriptors of integer keys on some null-prototype objects.
-  	ieNullPrototypeBug = DESCRIPTORS && fails(function () {
-  	  // eslint-disable-next-line es/no-object-create -- required for testing
-  	  var object = Object.create(null);
-  	  object[2] = 2;
-  	  // eslint-disable-next-line es/no-object-getownpropertydescriptor -- required for testing
-  	  return !Object.getOwnPropertyDescriptor(object, 2);
-  	});
-  	return ieNullPrototypeBug;
-  }
-
-  var objectEnumerationBug;
-  var hasRequiredObjectEnumerationBug;
-
-  function requireObjectEnumerationBug () {
-  	if (hasRequiredObjectEnumerationBug) return objectEnumerationBug;
-  	hasRequiredObjectEnumerationBug = 1;
-  	var DESCRIPTORS = /*@__PURE__*/ requireDescriptors();
-  	var fails = /*@__PURE__*/ requireFails();
-
-  	// eslint-disable-next-line es/no-object-defineproperty -- required for testing
-  	var defineProperty = Object.defineProperty;
-
-  	// Rhino skips keys that become enumerable, and Edge can copy keys that become non-enumerable.
-  	objectEnumerationBug = function (METHOD_NAME) {
-  	  var method = Object[METHOD_NAME];
-  	  return !method || DESCRIPTORS && fails(function () {
-  	    var read = '';
-  	    var source = { a: 1, b: 2, c: 3 };
-  	    defineProperty(source, 'b', { enumerable: false });
-  	    defineProperty(source, 'a', { get: function () {
-  	      defineProperty(source, 'b', { enumerable: true, get: function () { read += 'b'; } });
-  	      defineProperty(source, 'c', { enumerable: false, get: function () { read += 'c'; } });
-  	    } });
-  	    if (METHOD_NAME === 'assign') method({}, source);
-  	    else method(source);
-  	    return read !== 'b';
-  	  });
-  	};
-  	return objectEnumerationBug;
-  }
-
   var objectAssign;
   var hasRequiredObjectAssign;
 
@@ -8253,115 +8362,6 @@
 
   var concatExports = requireConcat();
   var _concatInstanceProperty = /*@__PURE__*/getDefaultExportFromCjs(concatExports);
-
-  var es_object_values = {};
-
-  var objectToArray;
-  var hasRequiredObjectToArray;
-
-  function requireObjectToArray () {
-  	if (hasRequiredObjectToArray) return objectToArray;
-  	hasRequiredObjectToArray = 1;
-  	var DESCRIPTORS = /*@__PURE__*/ requireDescriptors();
-  	var V8_NAMES_ORDER_BUG = /*@__PURE__*/ requireV8NamesOrderBug();
-  	var IE_NULL_PROTOTYPE_BUG = /*@__PURE__*/ requireIeNullPrototypeBug();
-  	var uncurryThis = /*@__PURE__*/ requireFunctionUncurryThis();
-  	var getOwnPropertyDescriptorModule = /*@__PURE__*/ requireObjectGetOwnPropertyDescriptor();
-  	var getOwnPropertyNamesModule = /*@__PURE__*/ requireObjectGetOwnPropertyNames();
-  	var objectKeys = /*@__PURE__*/ requireObjectKeys();
-  	var objectGetPrototypeOf = /*@__PURE__*/ requireObjectGetPrototypeOf();
-  	var toIndexedObject = /*@__PURE__*/ requireToIndexedObject();
-
-  	var push = uncurryThis([].push);
-
-  	// `Object.{ entries, values }` methods implementation
-  	var createMethod = function (TO_ENTRIES) {
-  	  return function (it) {
-  	    var O = toIndexedObject(it);
-  	    var IE_WORKAROUND = IE_NULL_PROTOTYPE_BUG && objectGetPrototypeOf(O) === null;
-  	    var keys = DESCRIPTORS && !V8_NAMES_ORDER_BUG ? getOwnPropertyNamesModule.f(O) : objectKeys(O);
-  	    var length = keys.length;
-  	    var i = 0;
-  	    var result = [];
-  	    var key, descriptor;
-  	    while (length > i) {
-  	      key = keys[i++];
-  	      descriptor = DESCRIPTORS && getOwnPropertyDescriptorModule.f(O, key);
-  	      if (!DESCRIPTORS || (descriptor ? descriptor.enumerable : IE_WORKAROUND && key in O)) {
-  	        push(result, TO_ENTRIES ? [key, O[key]] : O[key]);
-  	      }
-  	    }
-  	    return result;
-  	  };
-  	};
-
-  	objectToArray = {
-  	  // `Object.entries` method
-  	  // https://tc39.es/ecma262/#sec-object.entries
-  	  entries: createMethod(true),
-  	  // `Object.values` method
-  	  // https://tc39.es/ecma262/#sec-object.values
-  	  values: createMethod(false)
-  	};
-  	return objectToArray;
-  }
-
-  var hasRequiredEs_object_values;
-
-  function requireEs_object_values () {
-  	if (hasRequiredEs_object_values) return es_object_values;
-  	hasRequiredEs_object_values = 1;
-  	var $ = /*@__PURE__*/ require_export();
-  	var $values = /*@__PURE__*/ requireObjectToArray().values;
-  	var objectEnumerationBug = /*@__PURE__*/ requireObjectEnumerationBug();
-
-  	// `Object.values` method
-  	// https://tc39.es/ecma262/#sec-object.values
-  	$({ target: 'Object', stat: true, forced: objectEnumerationBug('values') }, {
-  	  values: function values(O) {
-  	    return $values(O);
-  	  }
-  	});
-  	return es_object_values;
-  }
-
-  var values$2;
-  var hasRequiredValues$2;
-
-  function requireValues$2 () {
-  	if (hasRequiredValues$2) return values$2;
-  	hasRequiredValues$2 = 1;
-  	requireEs_object_values();
-  	var path = /*@__PURE__*/ requirePath();
-
-  	values$2 = path.Object.values;
-  	return values$2;
-  }
-
-  var values$1;
-  var hasRequiredValues$1;
-
-  function requireValues$1 () {
-  	if (hasRequiredValues$1) return values$1;
-  	hasRequiredValues$1 = 1;
-  	var parent = /*@__PURE__*/ requireValues$2();
-
-  	values$1 = parent;
-  	return values$1;
-  }
-
-  var values;
-  var hasRequiredValues;
-
-  function requireValues () {
-  	if (hasRequiredValues) return values;
-  	hasRequiredValues = 1;
-  	values = /*@__PURE__*/ requireValues$1();
-  	return values;
-  }
-
-  var valuesExports = requireValues();
-  var _Object$values = /*@__PURE__*/getDefaultExportFromCjs(valuesExports);
 
   var es_parseInt = {};
 
@@ -19143,7 +19143,7 @@
       let height;
       let items;
       if (this.heightMode === "fixed") {
-        items = availableUtils.toArray(this.items);
+        items = _Object$values(this.items);
       } else {
         // default or 'auto'
         items = this.visibleItems;
@@ -19394,7 +19394,7 @@
      * Reorder the items
      */
     order() {
-      const array = availableUtils.toArray(this.items);
+      const array = _Object$values(this.items);
       const startArray = [];
       const endArray = [];
       for (let i = 0; i < array.length; i++) {
@@ -19735,7 +19735,7 @@
      */
     setOptions(options) {
       if (options) {
-        availableUtils.extend(this.options, options);
+        _Object$assign(this.options, options);
       }
     }
 
@@ -19986,12 +19986,12 @@
         locales,
         locale: "en"
       };
-      this.options = availableUtils.extend({}, this.defaultOptions);
+      this.options = _Object$assign({}, this.defaultOptions);
       this.setOptions(options);
-      this.options.locales = availableUtils.extend({}, locales, this.options.locales);
+      this.options.locales = _Object$assign({}, locales, this.options.locales);
       const defaultLocales = this.defaultOptions.locales[this.defaultOptions.locale];
       _forEachInstanceProperty(_context = _Object$keys(this.options.locales)).call(_context, locale => {
-        this.options.locales[locale] = availableUtils.extend({}, defaultLocales, this.options.locales[locale]);
+        this.options.locales[locale] = _Object$assign({}, defaultLocales, this.options.locales[locale]);
       });
       this.offset = 0;
       this._create();
@@ -20412,12 +20412,12 @@
         id: undefined,
         title: undefined
       };
-      this.options = availableUtils.extend({}, this.defaultOptions);
+      this.options = _Object$assign({}, this.defaultOptions);
       this.setOptions(options);
-      this.options.locales = availableUtils.extend({}, locales, this.options.locales);
+      this.options.locales = _Object$assign({}, locales, this.options.locales);
       const defaultLocales = this.defaultOptions.locales[this.defaultOptions.locale];
       _forEachInstanceProperty(_context = _Object$keys(this.options.locales)).call(_context, locale => {
-        this.options.locales[locale] = availableUtils.extend({}, defaultLocales, this.options.locales[locale]);
+        this.options.locales[locale] = _Object$assign({}, defaultLocales, this.options.locales[locale]);
       });
       if (options && options.time != null) {
         this.customTime = options.time;
@@ -21176,7 +21176,7 @@
         start: 0,
         end: 0
       };
-      this.options = availableUtils.extend({}, this.defaultOptions);
+      this.options = _Object$assign({}, this.defaultOptions);
       this.conversionFactor = 1;
       this.setOptions(options);
       this.width = Number(`${this.options.width}`.replace("px", ""));
@@ -22454,11 +22454,11 @@
         locales,
         locale: "en"
       };
-      this.options = availableUtils.extend({}, this.defaultOptions, options);
-      this.options.locales = availableUtils.extend({}, locales, this.options.locales);
+      this.options = _Object$assign({}, this.defaultOptions, options);
+      this.options.locales = _Object$assign({}, locales, this.options.locales);
       const defaultLocales = this.defaultOptions.locales[this.defaultOptions.locale];
       _forEachInstanceProperty(_context = _Object$keys(this.options.locales)).call(_context, locale => {
-        this.options.locales[locale] = availableUtils.extend({}, defaultLocales, this.options.locales[locale]);
+        this.options.locales[locale] = _Object$assign({}, defaultLocales, this.options.locales[locale]);
       });
       this.selected = false;
       this.displayed = false;
@@ -27062,7 +27062,7 @@
       };
 
       // options is shared by this ItemSet and all its items
-      this.options = availableUtils.extend({}, this.defaultOptions);
+      this.options = _Object$assign({}, this.defaultOptions);
       this.options.rtl = options.rtl;
       this.options.onTimeout = options.onTimeout;
       this.conversion = {
@@ -28182,7 +28182,7 @@
             throw new Error(`Illegal group id. ${id} is a reserved id.`);
           }
           const groupOptions = _Object$create(me.options);
-          availableUtils.extend(groupOptions, {
+          _Object$assign(groupOptions, {
             height: null
           });
           group = new Group(id, groupData, me);
@@ -28947,7 +28947,7 @@
         const me = this;
         const id = me.groupTouchParams.group.groupId;
         const dataset = me.groupsData.getDataSet();
-        const groupData = availableUtils.extend({}, dataset.get(id)); // clone the data
+        const groupData = _Object$assign({}, dataset.get(id)); // clone the data
         me.options.onMoveGroup(groupData, groupData => {
           if (groupData) {
             // apply changes
@@ -29410,7 +29410,7 @@
      * @private
      */
     _cloneItemData(itemData, type) {
-      const clone = availableUtils.extend({}, itemData);
+      const clone = _Object$assign({}, itemData);
       if (!type) {
         // convert start and end date to the type (Date, Moment, ...) configured in the DataSet
         type = this.itemsData.type;
@@ -29538,7 +29538,7 @@
       }
     };
     this.side = side;
-    this.options = availableUtils.extend({}, this.defaultOptions);
+    this.options = _Object$assign({}, this.defaultOptions);
     this.linegraphOptions = linegraphOptions;
     this.svgElements = {};
     this.dom = {};
@@ -29757,7 +29757,7 @@
     };
 
     // options is shared by this lineGraph and all its items
-    this.options = availableUtils.extend({}, this.defaultOptions);
+    this.options = _Object$assign({}, this.defaultOptions);
     this.dom = {};
     this.props = {};
     this.hammer = null;
@@ -30881,11 +30881,11 @@
         showMajorLabels: true,
         showWeekScale: false,
         maxMinorChars: 7,
-        format: availableUtils.extend({}, TimeStep.FORMAT),
+        format: _Object$assign({}, TimeStep.FORMAT),
         moment: moment$2,
         timeAxis: null
       };
-      this.options = availableUtils.extend({}, this.defaultOptions);
+      this.options = _Object$assign({}, this.defaultOptions);
       this.body = body;
 
       // create the HTML DOM
@@ -32096,7 +32096,7 @@
           if (!this.timeAxis2) {
             const timeAxis2 = this.timeAxis2 = new TimeAxis(this.body, this.options);
             timeAxis2.setOptions = options => {
-              const _options = options ? availableUtils.extend({}, options) : {};
+              const _options = options ? _Object$assign({}, options) : {};
               _options.orientation = "top"; // override the orientation option, always top
               TimeAxis.prototype.setOptions.call(timeAxis2, _options);
             };
@@ -32310,7 +32310,7 @@
       if (exists) {
         throw new Error(`A custom time with id ${_JSON$stringify(id)} already exists`);
       }
-      const customTime = new CustomTime(this.body, availableUtils.extend({}, this.options, {
+      const customTime = new CustomTime(this.body, _Object$assign({}, this.options, {
         time: timestamp,
         id,
         editable: options?.editable,
@@ -33698,7 +33698,7 @@
           offset: 0.5
         }
       };
-      this.options = availableUtils.extend({}, this.defaultOptions);
+      this.options = _Object$assign({}, this.defaultOptions);
       this.props = {
         touch: {}
       };

@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-26T11:13:21.147Z
+ * @date    2026-12-26T13:59:15.501Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -1788,7 +1788,7 @@ class Group {
     let items;
 
     if (this.heightMode === "fixed") {
-      items = availableUtils.toArray(this.items);
+      items = Object.values(this.items);
     } else {
       // default or 'auto'
       items = this.visibleItems;
@@ -2057,7 +2057,7 @@ class Group {
    * Reorder the items
    */
   order() {
-    const array = availableUtils.toArray(this.items);
+    const array = Object.values(this.items);
     const startArray = [];
     const endArray = [];
 
@@ -2472,7 +2472,7 @@ class Component {
    */
   setOptions(options) {
     if (options) {
-      availableUtils.extend(this.options, options);
+      Object.assign(this.options, options);
     }
   }
 
@@ -2729,13 +2729,13 @@ class CurrentTime extends Component {
       locales,
       locale: "en",
     };
-    this.options = availableUtils.extend({}, this.defaultOptions);
+    this.options = Object.assign({}, this.defaultOptions);
     this.setOptions(options);
-    this.options.locales = availableUtils.extend({}, locales, this.options.locales);
+    this.options.locales = Object.assign({}, locales, this.options.locales);
     const defaultLocales =
       this.defaultOptions.locales[this.defaultOptions.locale];
     Object.keys(this.options.locales).forEach((locale) => {
-      this.options.locales[locale] = availableUtils.extend(
+      this.options.locales[locale] = Object.assign(
         {},
         defaultLocales,
         this.options.locales[locale],
@@ -2973,13 +2973,13 @@ class CustomTime extends Component {
       id: undefined,
       title: undefined,
     };
-    this.options = availableUtils.extend({}, this.defaultOptions);
+    this.options = Object.assign({}, this.defaultOptions);
     this.setOptions(options);
-    this.options.locales = availableUtils.extend({}, locales, this.options.locales);
+    this.options.locales = Object.assign({}, locales, this.options.locales);
     const defaultLocales =
       this.defaultOptions.locales[this.defaultOptions.locale];
     Object.keys(this.options.locales).forEach((locale) => {
-      this.options.locales[locale] = availableUtils.extend(
+      this.options.locales[locale] = Object.assign(
         {},
         defaultLocales,
         this.options.locales[locale],
@@ -3724,7 +3724,7 @@ class DataAxis extends Component {
     this.scale = undefined;
     this.range = { start: 0, end: 0 };
 
-    this.options = availableUtils.extend({}, this.defaultOptions);
+    this.options = Object.assign({}, this.defaultOptions);
     this.conversionFactor = 1;
 
     this.setOptions(options);
@@ -5464,12 +5464,12 @@ class Item {
       locales,
       locale: "en",
     };
-    this.options = availableUtils.extend({}, this.defaultOptions, options);
-    this.options.locales = availableUtils.extend({}, locales, this.options.locales);
+    this.options = Object.assign({}, this.defaultOptions, options);
+    this.options.locales = Object.assign({}, locales, this.options.locales);
     const defaultLocales =
       this.defaultOptions.locales[this.defaultOptions.locale];
     Object.keys(this.options.locales).forEach((locale) => {
-      this.options.locales[locale] = availableUtils.extend(
+      this.options.locales[locale] = Object.assign(
         {},
         defaultLocales,
         this.options.locales[locale],
@@ -10302,7 +10302,7 @@ class ItemSet extends Component {
     };
 
     // options is shared by this ItemSet and all its items
-    this.options = availableUtils.extend({}, this.defaultOptions);
+    this.options = Object.assign({}, this.defaultOptions);
     this.options.rtl = options.rtl;
     this.options.onTimeout = options.onTimeout;
 
@@ -11563,7 +11563,7 @@ class ItemSet extends Component {
         }
 
         const groupOptions = Object.create(me.options);
-        availableUtils.extend(groupOptions, {
+        Object.assign(groupOptions, {
           height: null,
         });
 
@@ -12455,7 +12455,7 @@ class ItemSet extends Component {
       const me = this;
       const id = me.groupTouchParams.group.groupId;
       const dataset = me.groupsData.getDataSet();
-      const groupData = availableUtils.extend({}, dataset.get(id)); // clone the data
+      const groupData = Object.assign({}, dataset.get(id)); // clone the data
       me.options.onMoveGroup(groupData, (groupData) => {
         if (groupData) {
           // apply changes
@@ -13004,7 +13004,7 @@ class ItemSet extends Component {
    * @private
    */
   _cloneItemData(itemData, type) {
-    const clone = availableUtils.extend({}, itemData);
+    const clone = Object.assign({}, itemData);
 
     if (!type) {
       // convert start and end date to the type (Date, Moment, ...) configured in the DataSet
@@ -13145,7 +13145,7 @@ function Legend(body, options, side, linegraphOptions) {
   };
 
   this.side = side;
-  this.options = availableUtils.extend({}, this.defaultOptions);
+  this.options = Object.assign({}, this.defaultOptions);
   this.linegraphOptions = linegraphOptions;
 
   this.svgElements = {};
@@ -13421,7 +13421,7 @@ function LineGraph(body, options) {
   };
 
   // options is shared by this lineGraph and all its items
-  this.options = availableUtils.extend({}, this.defaultOptions);
+  this.options = Object.assign({}, this.defaultOptions);
   this.dom = {};
   this.props = {};
   this.hammer = null;
@@ -14636,11 +14636,11 @@ class TimeAxis extends Component {
       showMajorLabels: true,
       showWeekScale: false,
       maxMinorChars: 7,
-      format: availableUtils.extend({}, TimeStep.FORMAT),
+      format: Object.assign({}, TimeStep.FORMAT),
       moment: moment$2,
       timeAxis: null,
     };
-    this.options = availableUtils.extend({}, this.defaultOptions);
+    this.options = Object.assign({}, this.defaultOptions);
 
     this.body = body;
 
@@ -15893,7 +15893,7 @@ class Core {
             this.options,
           ));
           timeAxis2.setOptions = (options) => {
-            const _options = options ? availableUtils.extend({}, options) : {};
+            const _options = options ? Object.assign({}, options) : {};
             _options.orientation = "top"; // override the orientation option, always top
             TimeAxis.prototype.setOptions.call(timeAxis2, _options);
           };
@@ -16125,7 +16125,7 @@ class Core {
 
     const customTime = new CustomTime(
       this.body,
-      availableUtils.extend({}, this.options, {
+      Object.assign({}, this.options, {
         time: timestamp,
         id,
         editable: options?.editable,
@@ -17284,7 +17284,7 @@ class Range extends Component {
         offset: 0.5,
       },
     };
-    this.options = availableUtils.extend({}, this.defaultOptions);
+    this.options = Object.assign({}, this.defaultOptions);
     this.props = {
       touch: {},
     };

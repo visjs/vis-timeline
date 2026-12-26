@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-26T11:13:21.147Z
+ * @date    2026-12-26T13:59:15.501Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -30042,7 +30042,7 @@
 	    let height;
 	    let items;
 	    if (this.heightMode === "fixed") {
-	      items = availableUtils.toArray(this.items);
+	      items = _Object$values(this.items);
 	    } else {
 	      // default or 'auto'
 	      items = this.visibleItems;
@@ -30293,7 +30293,7 @@
 	   * Reorder the items
 	   */
 	  order() {
-	    const array = availableUtils.toArray(this.items);
+	    const array = _Object$values(this.items);
 	    const startArray = [];
 	    const endArray = [];
 	    for (let i = 0; i < array.length; i++) {
@@ -30634,7 +30634,7 @@
 	   */
 	  setOptions(options) {
 	    if (options) {
-	      availableUtils.extend(this.options, options);
+	      _Object$assign(this.options, options);
 	    }
 	  }
 
@@ -30881,12 +30881,12 @@
 	      locales,
 	      locale: "en"
 	    };
-	    this.options = availableUtils.extend({}, this.defaultOptions);
+	    this.options = _Object$assign({}, this.defaultOptions);
 	    this.setOptions(options);
-	    this.options.locales = availableUtils.extend({}, locales, this.options.locales);
+	    this.options.locales = _Object$assign({}, locales, this.options.locales);
 	    const defaultLocales = this.defaultOptions.locales[this.defaultOptions.locale];
 	    _forEachInstanceProperty(_context = _Object$keys(this.options.locales)).call(_context, locale => {
-	      this.options.locales[locale] = availableUtils.extend({}, defaultLocales, this.options.locales[locale]);
+	      this.options.locales[locale] = _Object$assign({}, defaultLocales, this.options.locales[locale]);
 	    });
 	    this.offset = 0;
 	    this._create();
@@ -31057,12 +31057,12 @@
 	      id: undefined,
 	      title: undefined
 	    };
-	    this.options = availableUtils.extend({}, this.defaultOptions);
+	    this.options = _Object$assign({}, this.defaultOptions);
 	    this.setOptions(options);
-	    this.options.locales = availableUtils.extend({}, locales, this.options.locales);
+	    this.options.locales = _Object$assign({}, locales, this.options.locales);
 	    const defaultLocales = this.defaultOptions.locales[this.defaultOptions.locale];
 	    _forEachInstanceProperty(_context = _Object$keys(this.options.locales)).call(_context, locale => {
-	      this.options.locales[locale] = availableUtils.extend({}, defaultLocales, this.options.locales[locale]);
+	      this.options.locales[locale] = _Object$assign({}, defaultLocales, this.options.locales[locale]);
 	    });
 	    if (options && options.time != null) {
 	      this.customTime = options.time;
@@ -31821,7 +31821,7 @@
 	      start: 0,
 	      end: 0
 	    };
-	    this.options = availableUtils.extend({}, this.defaultOptions);
+	    this.options = _Object$assign({}, this.defaultOptions);
 	    this.conversionFactor = 1;
 	    this.setOptions(options);
 	    this.width = Number(`${this.options.width}`.replace("px", ""));
@@ -33099,11 +33099,11 @@
 	      locales,
 	      locale: "en"
 	    };
-	    this.options = availableUtils.extend({}, this.defaultOptions, options);
-	    this.options.locales = availableUtils.extend({}, locales, this.options.locales);
+	    this.options = _Object$assign({}, this.defaultOptions, options);
+	    this.options.locales = _Object$assign({}, locales, this.options.locales);
 	    const defaultLocales = this.defaultOptions.locales[this.defaultOptions.locale];
 	    _forEachInstanceProperty(_context = _Object$keys(this.options.locales)).call(_context, locale => {
-	      this.options.locales[locale] = availableUtils.extend({}, defaultLocales, this.options.locales[locale]);
+	      this.options.locales[locale] = _Object$assign({}, defaultLocales, this.options.locales[locale]);
 	    });
 	    this.selected = false;
 	    this.displayed = false;
@@ -37628,7 +37628,7 @@
 	    };
 
 	    // options is shared by this ItemSet and all its items
-	    this.options = availableUtils.extend({}, this.defaultOptions);
+	    this.options = _Object$assign({}, this.defaultOptions);
 	    this.options.rtl = options.rtl;
 	    this.options.onTimeout = options.onTimeout;
 	    this.conversion = {
@@ -38748,7 +38748,7 @@
 	          throw new Error(`Illegal group id. ${id} is a reserved id.`);
 	        }
 	        const groupOptions = _Object$create(me.options);
-	        availableUtils.extend(groupOptions, {
+	        _Object$assign(groupOptions, {
 	          height: null
 	        });
 	        group = new Group(id, groupData, me);
@@ -39513,7 +39513,7 @@
 	      const me = this;
 	      const id = me.groupTouchParams.group.groupId;
 	      const dataset = me.groupsData.getDataSet();
-	      const groupData = availableUtils.extend({}, dataset.get(id)); // clone the data
+	      const groupData = _Object$assign({}, dataset.get(id)); // clone the data
 	      me.options.onMoveGroup(groupData, groupData => {
 	        if (groupData) {
 	          // apply changes
@@ -39976,7 +39976,7 @@
 	   * @private
 	   */
 	  _cloneItemData(itemData, type) {
-	    const clone = availableUtils.extend({}, itemData);
+	    const clone = _Object$assign({}, itemData);
 	    if (!type) {
 	      // convert start and end date to the type (Date, Moment, ...) configured in the DataSet
 	      type = this.itemsData.type;
@@ -40104,7 +40104,7 @@
 	    }
 	  };
 	  this.side = side;
-	  this.options = availableUtils.extend({}, this.defaultOptions);
+	  this.options = _Object$assign({}, this.defaultOptions);
 	  this.linegraphOptions = linegraphOptions;
 	  this.svgElements = {};
 	  this.dom = {};
@@ -40323,7 +40323,7 @@
 	  };
 
 	  // options is shared by this lineGraph and all its items
-	  this.options = availableUtils.extend({}, this.defaultOptions);
+	  this.options = _Object$assign({}, this.defaultOptions);
 	  this.dom = {};
 	  this.props = {};
 	  this.hammer = null;
@@ -41447,11 +41447,11 @@
 	      showMajorLabels: true,
 	      showWeekScale: false,
 	      maxMinorChars: 7,
-	      format: availableUtils.extend({}, TimeStep.FORMAT),
+	      format: _Object$assign({}, TimeStep.FORMAT),
 	      moment: moment$2,
 	      timeAxis: null
 	    };
-	    this.options = availableUtils.extend({}, this.defaultOptions);
+	    this.options = _Object$assign({}, this.defaultOptions);
 	    this.body = body;
 
 	    // create the HTML DOM
@@ -42497,7 +42497,7 @@
 	        if (!this.timeAxis2) {
 	          const timeAxis2 = this.timeAxis2 = new TimeAxis(this.body, this.options);
 	          timeAxis2.setOptions = options => {
-	            const _options = options ? availableUtils.extend({}, options) : {};
+	            const _options = options ? _Object$assign({}, options) : {};
 	            _options.orientation = "top"; // override the orientation option, always top
 	            TimeAxis.prototype.setOptions.call(timeAxis2, _options);
 	          };
@@ -42711,7 +42711,7 @@
 	    if (exists) {
 	      throw new Error(`A custom time with id ${_JSON$stringify(id)} already exists`);
 	    }
-	    const customTime = new CustomTime(this.body, availableUtils.extend({}, this.options, {
+	    const customTime = new CustomTime(this.body, _Object$assign({}, this.options, {
 	      time: timestamp,
 	      id,
 	      editable: options?.editable,
@@ -44099,7 +44099,7 @@
 	        offset: 0.5
 	      }
 	    };
-	    this.options = availableUtils.extend({}, this.defaultOptions);
+	    this.options = _Object$assign({}, this.defaultOptions);
 	    this.props = {
 	      touch: {}
 	    };
