@@ -3,6 +3,7 @@ import assert from "node:assert";
 import jsdom_global from "jsdom-global";
 import { DataSet } from "vis-data/esnext";
 
+import Graph2d from "../lib/timeline/Graph2d.js";
 import Timeline from "../lib/timeline/Timeline.js";
 
 const internals = {};
@@ -209,6 +210,17 @@ describe("Timeline", () => {
         assert.equal(dom.root.style.visibility, "visible");
         assert.equal(dom.loadingScreen.parentNode, null);
       });
+    });
+
+    it("should show a Graph2d right away with start and end", () => {
+      const { dom } = new Graph2d(
+        document.createElement("div"),
+        [{ x: "2014-01-21", y: 10 }],
+        { autoResize: false, start: "2014-01-18", end: "2014-01-30" },
+      );
+
+      assert.equal(dom.root.style.visibility, "visible");
+      assert.equal(dom.loadingScreen.parentNode, null);
     });
 
     it("should not call onInitialDrawComplete after destroy", (done) => {
