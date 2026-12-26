@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-26T14:34:28.238Z
+ * @date    2026-12-26T17:43:13.766Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -9079,10 +9079,17 @@ class TimeStep {
     // IMPORTANT: we have no breaks in this switch! (this is no bug)
     // noinspection FallThroughInSwitchStatementJS
     switch (this.scale) {
-      case "year":
-        this.current = this.current
-          .year(this.step * Math.floor(this.current.year() / this.step))
-          .month(0);
+      case "year": {
+        const year = this.step * Math.floor(this.current.year() / this.step);
+        this.current = this.current.year(year).month(0);
+        // The tick before the visible range can precede the earliest Date.
+        if (this.autoScale && !this.current.isValid()) {
+          this.current = this._start
+            .clone()
+            .year(year + this.step)
+            .month(0);
+        }
+      }
       // eslint-disable-next-line no-fallthrough
       case "month":
         this.current = this.current.date(1);
@@ -9351,29 +9358,16 @@ class TimeStep {
     const stepMillisecond = 1;
 
     // find the smallest step that is larger than the provided minimumStep
-    if (stepYear * 1000 > minimumStep) {
+    if (minimumStep >= stepYear && Number.isFinite(minimumStep)) {
+      // Continue the 5, 10, 50, 100, ... sequence for large time ranges.
+      const years = minimumStep / stepYear;
+      let unit = 1;
+      while (10 * unit <= years) {
+        unit *= 10;
+      }
       this.scale = "year";
-      this.step = 1000;
-    }
-    if (stepYear * 500 > minimumStep) {
-      this.scale = "year";
-      this.step = 500;
-    }
-    if (stepYear * 100 > minimumStep) {
-      this.scale = "year";
-      this.step = 100;
-    }
-    if (stepYear * 50 > minimumStep) {
-      this.scale = "year";
-      this.step = 50;
-    }
-    if (stepYear * 10 > minimumStep) {
-      this.scale = "year";
-      this.step = 10;
-    }
-    if (stepYear * 5 > minimumStep) {
-      this.scale = "year";
-      this.step = 5;
+      this.step = years < 5 * unit ? 5 * unit : 10 * unit;
+      return;
     }
     if (stepYear > minimumStep) {
       this.scale = "year";
@@ -14877,7 +14871,12 @@ class TimeAxis extends Component {
 
       step.next();
       next = step.getCurrent();
-      xNext = this.body.util.toScreen(next);
+      // Keep the last tick if the following year is beyond the Date range.
+      if (step.autoScale && step.scale === "year" && !next.isValid()) {
+        xNext = width ? x + width : this.body.util.toScreen(end);
+      } else {
+        xNext = this.body.util.toScreen(next);
+      }
 
       prevWidth = width;
       width = xNext - x;
@@ -14945,7 +14944,12 @@ class TimeAxis extends Component {
 
       if (xFirstMajorLabel == undefined || widthText < xFirstMajorLabel) {
         const dateClassName = step.getClassName(leftTime);
-        const groupedClassNames = (leftClassName || className)
+        const groupedClassNames = (
+          leftClassName ||
+          className ||
+          // Fallback if there are no ticks in viewport
+          dateClassName
+        )
           .split(" ")
           .filter(
             (name) =>

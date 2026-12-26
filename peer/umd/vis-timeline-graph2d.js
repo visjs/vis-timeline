@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-26T14:34:28.238Z
+ * @date    2026-12-26T17:43:13.766Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -25179,6 +25179,79 @@
     }
   }
 
+  var es_number_isFinite = {};
+
+  var numberIsFinite;
+  var hasRequiredNumberIsFinite;
+
+  function requireNumberIsFinite () {
+  	if (hasRequiredNumberIsFinite) return numberIsFinite;
+  	hasRequiredNumberIsFinite = 1;
+  	var globalThis = /*@__PURE__*/ requireGlobalThis();
+
+  	var globalIsFinite = globalThis.isFinite;
+
+  	// `Number.isFinite` method
+  	// https://tc39.es/ecma262/#sec-number.isfinite
+  	// eslint-disable-next-line es/no-number-isfinite -- safe
+  	numberIsFinite = Number.isFinite || function isFinite(it) {
+  	  return typeof it == 'number' && globalIsFinite(it);
+  	};
+  	return numberIsFinite;
+  }
+
+  var hasRequiredEs_number_isFinite;
+
+  function requireEs_number_isFinite () {
+  	if (hasRequiredEs_number_isFinite) return es_number_isFinite;
+  	hasRequiredEs_number_isFinite = 1;
+  	var $ = /*@__PURE__*/ require_export();
+  	var numberIsFinite = /*@__PURE__*/ requireNumberIsFinite();
+
+  	// `Number.isFinite` method
+  	// https://tc39.es/ecma262/#sec-number.isfinite
+  	$({ target: 'Number', stat: true }, { isFinite: numberIsFinite });
+  	return es_number_isFinite;
+  }
+
+  var _isFinite$2;
+  var hasRequired_isFinite$2;
+
+  function require_isFinite$2 () {
+  	if (hasRequired_isFinite$2) return _isFinite$2;
+  	hasRequired_isFinite$2 = 1;
+  	requireEs_number_isFinite();
+  	var path = /*@__PURE__*/ requirePath();
+
+  	_isFinite$2 = path.Number.isFinite;
+  	return _isFinite$2;
+  }
+
+  var _isFinite$1;
+  var hasRequired_isFinite$1;
+
+  function require_isFinite$1 () {
+  	if (hasRequired_isFinite$1) return _isFinite$1;
+  	hasRequired_isFinite$1 = 1;
+  	var parent = /*@__PURE__*/ require_isFinite$2();
+
+  	_isFinite$1 = parent;
+  	return _isFinite$1;
+  }
+
+  var _isFinite;
+  var hasRequired_isFinite;
+
+  function require_isFinite () {
+  	if (hasRequired_isFinite) return _isFinite;
+  	hasRequired_isFinite = 1;
+  	_isFinite = /*@__PURE__*/ require_isFinite$1();
+  	return _isFinite;
+  }
+
+  var _isFiniteExports = require_isFinite();
+  var _Number$isFinite = /*@__PURE__*/getDefaultExportFromCjs(_isFiniteExports);
+
   var es_string_repeat = {};
 
   var hasRequiredEs_string_repeat;
@@ -25895,7 +25968,14 @@
       // noinspection FallThroughInSwitchStatementJS
       switch (this.scale) {
         case "year":
-          this.current = this.current.year(this.step * Math.floor(this.current.year() / this.step)).month(0);
+          {
+            const year = this.step * Math.floor(this.current.year() / this.step);
+            this.current = this.current.year(year).month(0);
+            // The tick before the visible range can precede the earliest Date.
+            if (this.autoScale && !this.current.isValid()) {
+              this.current = this._start.clone().year(year + this.step).month(0);
+            }
+          }
         // eslint-disable-next-line no-fallthrough
         case "month":
           this.current = this.current.date(1);
@@ -26113,29 +26193,16 @@
       const stepMillisecond = 1;
 
       // find the smallest step that is larger than the provided minimumStep
-      if (stepYear * 1000 > minimumStep) {
+      if (minimumStep >= stepYear && _Number$isFinite(minimumStep)) {
+        // Continue the 5, 10, 50, 100, ... sequence for large time ranges.
+        const years = minimumStep / stepYear;
+        let unit = 1;
+        while (10 * unit <= years) {
+          unit *= 10;
+        }
         this.scale = "year";
-        this.step = 1000;
-      }
-      if (stepYear * 500 > minimumStep) {
-        this.scale = "year";
-        this.step = 500;
-      }
-      if (stepYear * 100 > minimumStep) {
-        this.scale = "year";
-        this.step = 100;
-      }
-      if (stepYear * 50 > minimumStep) {
-        this.scale = "year";
-        this.step = 50;
-      }
-      if (stepYear * 10 > minimumStep) {
-        this.scale = "year";
-        this.step = 10;
-      }
-      if (stepYear * 5 > minimumStep) {
-        this.scale = "year";
-        this.step = 5;
+        this.step = years < 5 * unit ? 5 * unit : 10 * unit;
+        return;
       }
       if (stepYear > minimumStep) {
         this.scale = "year";
@@ -31064,7 +31131,12 @@
         x = xNext;
         step.next();
         next = step.getCurrent();
-        xNext = this.body.util.toScreen(next);
+        // Keep the last tick if the following year is beyond the Date range.
+        if (step.autoScale && step.scale === "year" && !next.isValid()) {
+          xNext = width ? x + width : this.body.util.toScreen(end);
+        } else {
+          xNext = this.body.util.toScreen(next);
+        }
         prevWidth = width;
         width = xNext - x;
         if (leftClassName == undefined && xNext > 0) {
@@ -31116,7 +31188,9 @@
         if (xFirstMajorLabel == undefined || widthText < xFirstMajorLabel) {
           var _context, _context2;
           const dateClassName = step.getClassName(leftTime);
-          const groupedClassNames = _filterInstanceProperty(_context = (leftClassName || className).split(" ")).call(_context, name => _startsWithInstanceProperty(name).call(name, "vis-h") || name === "vis-even" || name === "vis-odd");
+          const groupedClassNames = _filterInstanceProperty(_context = (leftClassName || className ||
+          // Fallback if there are no ticks in viewport
+          dateClassName).split(" ")).call(_context, name => _startsWithInstanceProperty(name).call(name, "vis-h") || name === "vis-even" || name === "vis-odd");
           this._repaintMajorText(0, leftText, orientation, [..._filterInstanceProperty(_context2 = dateClassName.split(" ")).call(_context2, name => !_startsWithInstanceProperty(name).call(name, "vis-h") && name !== "vis-even" && name !== "vis-odd"), ...groupedClassNames].join(" "));
         }
       }
