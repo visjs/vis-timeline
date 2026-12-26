@@ -36,6 +36,12 @@
       can be used to cancel these actions.
     </p>
 
+    <p style="max-width: 800px">
+      Double-click empty space to add an item. Item 6 is read-only:
+      double-clicking it should not open an add or update dialog.
+      Double-clicking the edges of item 4 should not add a new item either.
+    </p>
+
     <div id="visualization"></div>
     <p></p>
     <div id="log"></div>
@@ -53,7 +59,12 @@
           end: new Date(2013, 3, 19),
         },
         { id: 5, content: "item 5", start: new Date(2013, 3, 25) },
-        { id: 6, content: "item 6", start: new Date(2013, 3, 27) },
+        {
+          id: 6,
+          content: "item 6 (read-only)",
+          start: new Date(2013, 3, 27),
+          editable: false,
+        },
       ]);
 
       var min = new Date(2013, 3, 1); // 1 april
