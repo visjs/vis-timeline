@@ -107,4 +107,19 @@ describe("Timeline Group", () => {
       );
     });
   });
+
+  describe("stack: false", () => {
+    [true, false].forEach((stackSubgroups) => {
+      it(`does not stack items with a custom order (stackSubgroups: ${stackSubgroups})`, () => {
+        const options = { stack: false, stackSubgroups };
+        const tops = redrawAfterZoomOut({
+          ...options,
+          order: (a, b) => a.id - b.id,
+        });
+
+        assert.strictEqual(new Set(tops).size, 1);
+        assert.deepStrictEqual(tops, redrawAfterZoomOut(options));
+      });
+    });
+  });
 });
