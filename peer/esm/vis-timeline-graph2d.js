@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-25T08:15:21.010Z
+ * @date    2026-12-26T11:13:21.147Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -36022,7 +36022,7 @@ class Timeline extends Core {
   fit(options, callback) {
     const animation = options && options.animation !== undefined ? options.animation : true;
     let range;
-    if (this.itemsData.length === 1 && this.itemsData.get()[0].end === undefined) {
+    if (this.itemsData.length === 1 && this.itemsData.get()[0].end == undefined) {
       // a single item -> don't fit, just show a range around the item from -4 to +3 days
       range = this.getDataRange();
       this.moveTo(range.min.valueOf(), {
