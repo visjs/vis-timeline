@@ -76,6 +76,27 @@ describe("TimeStep", () => {
     assert.equal(timestep.step, 10, "should have right step size");
   });
 
+  it("should keep year ticks when zooming out over 30,000 years", () => {
+    const start = new Date(-28000, 0, 1);
+    const end = new Date(2000, 0, 1);
+    const span = end - start;
+    const timestep = new TimeStep(start, end, span / 20);
+    assert.strictEqual(timestep.scale, "year");
+    assert.strictEqual(timestep.step, 5000);
+
+    timestep.start();
+    for (const year of [-30000, -25000, -20000, -15000, -10000, -5000, 0]) {
+      assert.strictEqual(timestep.getCurrent().year(), year);
+      timestep.next();
+    }
+    assert.ok(!timestep.hasNext());
+
+    timestep.setRange(start, end, span / 5);
+    assert.strictEqual(timestep.step, 10000);
+    timestep.setRange(start, end, span / 40);
+    assert.strictEqual(timestep.step, 1000);
+  });
+
   it("should perform the step with a specified scale (1 year)", () => {
     const timestep = new TimeStep(new Date(2017, 3, 3), new Date(2017, 3, 5));
     timestep.setScale({ scale: "year", step: 1 });
