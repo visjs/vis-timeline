@@ -157,4 +157,91 @@ describe("Timeline ItemSet", () => {
       assert.equal(itemset.items[1].displayed, false);
     });
   });
+
+  describe("update of an item in a visible cluster", () => {
+    // jsdom has no layout: a box is as wide as its style says, else 50
+    let height;
+    const layout = {
+      clientHeight: () => height,
+      offsetHeight: () => height,
+      offsetWidth() {
+        return height && (parseFloat(this.style.width) || 50);
+      },
+    };
+
+    beforeEach(() => {
+      height = 30;
+      for (const [name, get] of Object.entries(layout)) {
+        Object.defineProperty(window.HTMLDivElement.prototype, name, {
+          configurable: true,
+          get,
+        });
+      }
+    });
+
+    afterEach(() => {
+      for (const name of Object.keys(layout)) {
+        delete window.HTMLDivElement.prototype[name];
+      }
+    });
+
+    function createClusteredItemSet(end) {
+      const body = getBasicBody();
+      body.range = internals.testrange;
+      body.domProps.center.width = 900;
+      body.range.body.domProps.scrollTop = 0; // makes the group visible
+      body.util.toScreen = (time) => (time - start) / 1000;
+      const start = new Date(2017, 1, 26, 13, 26, 3, 600);
+      const type = end ? "range" : "point";
+      const items = new DataSet([
+        { id: 1, content: "A", start, end, type },
+        { id: 2, content: "B", start, end, type },
+      ]);
+      const itemset = new ItemSet(body, {
+        cluster: { maxItems: 1 },
+        template: (item) =>
+          item.isCluster
+            ? item.items.map(({ content }) => content).join(", ")
+            : item.content,
+      });
+      itemset.setItems(items);
+      itemset.redraw();
+      assert.equal(itemset.dom.foreground.textContent, "A, B");
+      return { items, itemset };
+    }
+
+    it("should redraw the cluster", () => {
+      const { items, itemset } = createClusteredItemSet();
+
+      items.update({ id: 1, content: "C" });
+      itemset.redraw();
+      assert.equal(itemset.dom.foreground.textContent, "C, B");
+    });
+
+    it("should measure the content of a range cluster, not its old width", () => {
+      const end = new Date(2017, 1, 26, 13, 36, 3, 600);
+      const { items, itemset } = createClusteredItemSet(end);
+      const [cluster] = itemset.clusters;
+      assert.equal(cluster.dom.box.style.width, "601px");
+
+      items.update({ id: 1, content: "C" });
+      itemset.redraw();
+      assert.equal(cluster.minWidth, 50);
+      assert.equal(cluster.dom.box.style.width, "601px");
+    });
+
+    it("should measure the cluster again after an update while hidden", () => {
+      const { items, itemset } = createClusteredItemSet();
+      const [cluster] = itemset.clusters;
+
+      height = 0;
+      items.update({ id: 1, content: "C" });
+      itemset.redraw();
+      assert.deepEqual([cluster.width, cluster.height], [50, 30]);
+
+      height = 40;
+      itemset.redraw();
+      assert.deepEqual([cluster.width, cluster.height], [50, 40]);
+    });
+  });
 });
