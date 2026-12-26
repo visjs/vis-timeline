@@ -1689,7 +1689,10 @@ function snap(date: Date, scale: string, step: number) : Date or number</pre>
           <td><span parent="timeAxis" class="right-caret"></span> timeAxis</td>
           <td>Object</td>
           <td><code>Object</code></td>
-          <td>Specify a fixed scale and step size for the time axis.</td>
+          <td>
+            Specify a fixed scale, step size, or custom CSS classes for the time
+            axis.
+          </td>
         </tr>
         <tr parent="timeAxis" class="hidden">
           <td class="indent">timeAxis.scale</td>
@@ -1720,6 +1723,33 @@ var options = {
             Set a fixed step size for the time axis. Only applicable when used
             together with <code>timeAxis.scale</code>. Choose for example 1, 2,
             5, or 10.
+          </td>
+        </tr>
+
+        <tr parent="timeAxis" class="hidden">
+          <td class="indent">timeAxis.className</td>
+          <td>Function</td>
+          <td>none</td>
+          <td>
+            Apply custom CSS class name(s) to the time axis labels
+            (<code>.vis-text.vis-minor</code>,
+            <code>.vis-text.vis-major</code>) and grid lines
+            (<code>.vis-grid.vis-minor</code>, <code>.vis-grid.vis-major</code>)
+            based on date, scale, and step. The callback receives
+            <code>(date, scale, step)</code> where <code>date</code> is a
+            <code>Date</code>, <code>scale</code> is the active scale string,
+            and <code>step</code> is the step number, and should return a string
+            of space-separated class names (or an empty string /
+            <code>null</code> / <code>undefined</code>). Example usage:
+            <pre class="prettyprint lang-js">
+var cutoff = new Date('2025-07-15');
+var options = {
+  timeAxis: {
+    className: function (date, scale, step) {
+      return date >= cutoff ? 'future-period' : '';
+    }
+  }
+}</pre>
           </td>
         </tr>
 
@@ -3299,7 +3329,9 @@ var options = {
       </p>
       <p>
         Depending on the zoom level, the grids get certain css classes attached.
-        The following classes are available:
+        To attach your own date-dependent CSS classes to the time axis header
+        labels and grid lines, use the <code>timeAxis.className</code> callback
+        option. The following built-in classes are available:
       </p>
 
       <table class="styles">

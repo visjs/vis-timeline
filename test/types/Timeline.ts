@@ -18,6 +18,30 @@ graph.setCustomTimeMarker("Default marker");
 graph.setCustomTimeMarker("Editable marker", "marker", true);
 graph.setCustomTimeMarker("Read-only marker", 0, false) satisfies void;
 
+new Timeline(container, [], {
+  timeAxis: {
+    className: (date, scale, step) => {
+      date satisfies Date;
+      scale satisfies string;
+      step satisfies number;
+      return date.getTime() > 0 ? "after-cutoff" : undefined;
+    },
+  },
+});
+timeline.setOptions({ timeAxis: { className: null } });
+new Graph2d(container, [], {
+  timeAxis: {
+    scale: "day",
+    step: 1,
+    className: () => null,
+  },
+});
+
+// @ts-expect-error timeAxis.className must be a function or null.
+new Timeline(container, [], { timeAxis: { className: "invalid" } });
+// @ts-expect-error timeAxis.className must return a string, null, or undefined.
+new Timeline(container, [], { timeAxis: { className: () => 42 } });
+
 // @ts-expect-error A marker title is required.
 timeline.setCustomTimeMarker();
 // @ts-expect-error A marker title must be a string.
