@@ -240,4 +240,20 @@ describe("TimeStep", () => {
       "a 1-day column should carry its weekday class (vis-" + weekday + ")",
     );
   });
+
+  describe("snap", () => {
+    [
+      ["2023-02-10T10:00:00", 1, "2023-01-01T00:00:00"],
+      ["2023-06-30T10:00:00", 1, "2023-01-01T00:00:00"],
+      ["2023-07-20T10:00:00", 1, "2024-01-01T00:00:00"],
+      ["2023-01-01T00:00:00", 1, "2023-01-01T00:00:00"],
+      ["2023-02-10T10:00:00", 5, "2025-01-01T00:00:00"],
+      ["2023-02-10T10:00:00", 10, "2020-01-01T00:00:00"],
+    ].forEach(([date, step, expected]) => {
+      it(`should snap ${date} to the first day of a year (step ${step})`, () => {
+        const snapped = TimeStep.snap(new Date(date), "year", step);
+        assert.equal(moment(snapped).format("YYYY-MM-DDTHH:mm:ss"), expected);
+      });
+    });
+  });
 });
