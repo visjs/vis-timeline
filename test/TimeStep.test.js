@@ -97,6 +97,20 @@ describe("TimeStep", () => {
     assert.strictEqual(timestep.step, 1000);
   });
 
+  for (const year of [-260000, 260000]) {
+    it(`should keep the original date when snapping year ${year} exceeds the Date range`, () => {
+      const start = new Date(-265000, 0, 1);
+      const end = new Date(265000, 0, 1);
+      const timestep = new TimeStep(start, end, (end - start) / 10);
+      assert.strictEqual(timestep.scale, "year");
+      assert.strictEqual(timestep.step, 100000);
+
+      const date = new Date(year, 0, 1, 12, 30);
+      const snapped = TimeStep.snap(date, timestep.scale, timestep.step);
+      assert.strictEqual(snapped.valueOf(), date.valueOf());
+    });
+  }
+
   it("should perform the step with a specified scale (1 year)", () => {
     const timestep = new TimeStep(new Date(2017, 3, 3), new Date(2017, 3, 5));
     timestep.setScale({ scale: "year", step: 1 });
