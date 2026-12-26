@@ -156,4 +156,79 @@ describe("Timeline", () => {
       assert.equal(timeline.customTimes.length, 0);
     });
   });
+
+  describe("initial draw", () => {
+    const items = [{ id: 1, start: "2014-01-21", end: "2014-01-25" }];
+    let offsetWidth;
+    let requestAnimationFrame;
+
+    before(() => {
+      // only the first draw counts, not the redraws of the next frame
+      requestAnimationFrame = global.requestAnimationFrame;
+      global.requestAnimationFrame = () => {};
+
+      // jsdom has no layout and nothing is drawn without a width
+      const { prototype } = window.HTMLElement;
+      offsetWidth = Object.getOwnPropertyDescriptor(prototype, "offsetWidth");
+      Object.defineProperty(prototype, "offsetWidth", {
+        configurable: true,
+        get() {
+          return this.classList.contains("vis-timeline") ? 1000 : 0;
+        },
+      });
+    });
+
+    after(() => {
+      global.requestAnimationFrame = requestAnimationFrame;
+
+      const { prototype } = window.HTMLElement;
+      Object.defineProperty(prototype, "offsetWidth", offsetWidth);
+    });
+
+    const midnight = new Date().setHours(0, 0, 0, 0);
+    const day = 24 * 60 * 60 * 1000;
+    [
+      { name: "no start and end", options: {} },
+      {
+        name: "start and end",
+        options: { start: "2014-01-18", end: "2014-01-30" },
+      },
+      { name: "only start", options: { start: "2014-01-18" } },
+      { name: "only end", options: { end: "2014-01-30" } },
+      {
+        name: "start and end equal to the default window",
+        options: { start: midnight - 3 * day, end: midnight + 3 * day },
+      },
+    ].forEach(({ name, options }) => {
+      it(`should show the timeline right away with ${name}`, () => {
+        const { dom } = new Timeline(document.createElement("div"), items, {
+          autoResize: false,
+          ...options,
+        });
+
+        assert.equal(dom.root.style.visibility, "visible");
+        assert.equal(dom.loadingScreen.parentNode, null);
+      });
+    });
+
+    it("should not call onInitialDrawComplete after destroy", (done) => {
+      const timeline = new Timeline(document.createElement("div"), items, {
+        autoResize: false,
+        start: "2014-01-18",
+        onInitialDrawComplete: () => done(new Error("called")),
+      });
+      timeline.destroy();
+      setTimeout(done, 5);
+    });
+
+    it("should place the items for the fitted window", () => {
+      const timeline = new Timeline(document.createElement("div"), null, {
+        autoResize: false,
+      });
+      timeline.setItems(items);
+
+      const [item] = Object.values(timeline.itemSet.items);
+      assert.equal(item.left, timeline._toScreen(item.data.start));
+    });
+  });
 });
