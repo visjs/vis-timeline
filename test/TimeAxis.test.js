@@ -44,7 +44,24 @@ describe("TimeAxis", () => {
         "200000",
       ]);
       assert.deepStrictEqual(labels(250000, 265000, 100), ["250000"]);
-      assert.deepStrictEqual(labels(-270000, -255000, 100), []);
+    } finally {
+      cleanup();
+    }
+  });
+
+  it("should style the left major label when no year tick is in range", () => {
+    const cleanup = jsdom_global();
+    try {
+      const start = new Date(-270000, 0, 1).valueOf();
+      const end = new Date(-255000, 0, 1).valueOf();
+      const axis = new TimeAxis(createBody(start, end, 100));
+
+      axis.redraw();
+
+      assert.strictEqual(axis.dom.minorTexts.length, 0);
+      const [left] = axis.dom.majorTexts;
+      assert.ok(left.classList.contains("vis-year-270000"), left.className);
+      assert.ok(left.classList.contains("vis-odd"), left.className);
     } finally {
       cleanup();
     }
