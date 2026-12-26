@@ -146,18 +146,22 @@
 }
 
 /* expanded/collapsed indicators */
-.vis-label.vis-nesting-group:before,
-.vis-label.vis-nesting-group:before {
-  display: inline-block;
+.vis-group-toggle {
   width: 15px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: inherit;
 }
-.vis-label.vis-nesting-group.expanded:before {
+.vis-label.vis-nesting-group.expanded > .vis-group-toggle::before {
   content: "\25BC";
 }
-.vis-label.vis-nesting-group.collapsed:before {
+.vis-label.vis-nesting-group.collapsed > .vis-group-toggle::before {
   content: "\25B6";
 }
-.vis-rtl .vis-label.vis-nesting-group.collapsed:before {
+.vis-rtl .vis-label.vis-nesting-group.collapsed > .vis-group-toggle::before {
   content: "\25C0";
 }
 /* compensate missing expanded/collapsed indicator, but only at levels > 0 */
