@@ -137,17 +137,6 @@ describe("Timeline", () => {
 
     afterEach(() => timeline.destroy());
 
-    function panelWithScrollbar(panel, clientLeft, width = 20) {
-      // jsdom has no layout. Model a 100px panel scaled to twice its size.
-      Object.defineProperties(panel, {
-        offsetWidth: { value: 100 },
-        clientLeft: { value: clientLeft },
-        clientWidth: { value: 100 - width },
-      });
-      panel.getBoundingClientRect = () => ({ left: 50, width: 200 });
-      return panel;
-    }
-
     function press(target, clientX, type = "pointerdown") {
       // Hammer listens on the group panel and the timeline root.
       const received = [];
@@ -166,34 +155,29 @@ describe("Timeline", () => {
       return received;
     }
 
-    it("leaves both scrollbar gutters to the browser", () => {
-      const left = panelWithScrollbar(timeline.dom.leftContainer, 20);
-      const right = panelWithScrollbar(timeline.dom.rightContainer, 0);
-      for (const type of ["pointerdown", "mousedown"]) {
-        assert.deepStrictEqual(press(left, 89, type), []);
-        assert.deepStrictEqual(press(right, 210, type), []);
-        assert.deepStrictEqual(press(left, 90, type), [
-          left,
-          timeline.dom.root,
-        ]);
-        assert.deepStrictEqual(press(right, 209, type), [
-          right,
-          timeline.dom.root,
-        ]);
+    it("leaves the native scrollbar to the browser, including overlays", () => {
+      const { leftContainer, rightContainer } = timeline.dom;
+      for (const panel of [leftContainer, rightContainer]) {
+        // Overlay scrollbars occupy no layout width in Firefox.
+        Object.defineProperties(panel, {
+          offsetWidth: { value: 100 },
+          clientWidth: { value: 100 },
+          clientHeight: { value: 100 },
+          scrollHeight: { value: 400 },
+        });
+        for (const type of ["pointerdown", "mousedown"]) {
+          assert.deepStrictEqual(press(panel, 5, type), []);
+        }
       }
     });
 
-    it("keeps group content and panels without a gutter draggable", () => {
+    it("keeps the labels and panels without scrolling draggable", () => {
       const { root, left, leftContainer, rightContainer } = timeline.dom;
-      panelWithScrollbar(leftContainer, 20);
-      panelWithScrollbar(rightContainer, 0, 0);
-      assert.deepStrictEqual(press(left, 60), [leftContainer, root]);
-      assert.deepStrictEqual(press(rightContainer, 249), [
-        rightContainer,
-        root,
-      ]);
+      Object.defineProperty(leftContainer, "scrollHeight", { value: 400 });
+      assert.deepStrictEqual(press(left, 5), [leftContainer, root]);
+      assert.deepStrictEqual(press(rightContainer, 5), [rightContainer, root]);
       timeline.setOptions({ verticalScroll: false });
-      assert.deepStrictEqual(press(leftContainer, 60), [leftContainer, root]);
+      assert.deepStrictEqual(press(leftContainer, 5), [leftContainer, root]);
     });
   });
 
