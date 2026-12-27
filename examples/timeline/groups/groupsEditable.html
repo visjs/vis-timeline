@@ -43,7 +43,9 @@
   </head>
   <body>
     <p>
-      This example demonstrates editable groups (reordering and hiding).
+      Drag a group label to reorder groups, or drag the scrollbar beside the
+      labels to scroll without changing their order. Use the hide buttons to
+      hide individual groups.
       <button onclick="showAllGroups()">Restore Hidden</button>
     </p>
     <div id="visualization"></div>
@@ -1893,6 +1895,8 @@
           return container;
         },
         orientation: "both",
+        height: "100%",
+        verticalScroll: true,
         editable: true,
         groupEditable: true,
         start: new Date(2015, 6, 1),

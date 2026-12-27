@@ -125,6 +125,78 @@ describe("Timeline", () => {
     });
   });
 
+  describe("vertical scrollbar gestures", () => {
+    let timeline;
+
+    beforeEach(() => {
+      timeline = new Timeline(document.createElement("div"), [], {
+        verticalScroll: true,
+        groupEditable: { order: true },
+      });
+    });
+
+    afterEach(() => timeline.destroy());
+
+    function panelWithScrollbar(panel, clientLeft, width = 20) {
+      // jsdom has no layout. Model a 100px panel scaled to twice its size.
+      Object.defineProperties(panel, {
+        offsetWidth: { value: 100 },
+        clientLeft: { value: clientLeft },
+        clientWidth: { value: 100 - width },
+      });
+      panel.getBoundingClientRect = () => ({ left: 50, width: 200 });
+      return panel;
+    }
+
+    function press(target, clientX, type = "pointerdown") {
+      // Hammer listens on the group panel and the timeline root.
+      const received = [];
+      const { leftContainer, rightContainer, root } = timeline.dom;
+      const panels = [leftContainer, rightContainer, root];
+      const record = (event) => received.push(event.currentTarget);
+      for (const panel of panels) panel.addEventListener(type, record);
+      const event = new window.MouseEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        clientX,
+      });
+      target.dispatchEvent(event);
+      for (const panel of panels) panel.removeEventListener(type, record);
+      assert.equal(event.defaultPrevented, false);
+      return received;
+    }
+
+    it("leaves both scrollbar gutters to the browser", () => {
+      const left = panelWithScrollbar(timeline.dom.leftContainer, 20);
+      const right = panelWithScrollbar(timeline.dom.rightContainer, 0);
+      for (const type of ["pointerdown", "mousedown"]) {
+        assert.deepStrictEqual(press(left, 89, type), []);
+        assert.deepStrictEqual(press(right, 210, type), []);
+        assert.deepStrictEqual(press(left, 90, type), [
+          left,
+          timeline.dom.root,
+        ]);
+        assert.deepStrictEqual(press(right, 209, type), [
+          right,
+          timeline.dom.root,
+        ]);
+      }
+    });
+
+    it("keeps group content and panels without a gutter draggable", () => {
+      const { root, left, leftContainer, rightContainer } = timeline.dom;
+      panelWithScrollbar(leftContainer, 20);
+      panelWithScrollbar(rightContainer, 0, 0);
+      assert.deepStrictEqual(press(left, 60), [leftContainer, root]);
+      assert.deepStrictEqual(press(rightContainer, 249), [
+        rightContainer,
+        root,
+      ]);
+      timeline.setOptions({ verticalScroll: false });
+      assert.deepStrictEqual(press(leftContainer, 60), [leftContainer, root]);
+    });
+  });
+
   describe("addCustomTime", () => {
     const addBar = (options) => {
       const timeline = new Timeline(document.createElement("div"), []);
