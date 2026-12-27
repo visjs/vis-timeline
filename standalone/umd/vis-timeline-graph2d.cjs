@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-26T17:43:13.766Z
+ * @date    2026-12-27T10:58:50.866Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -30518,7 +30518,7 @@
 	    let redrawQueueLength = 0;
 	    for (let i = 0; i < visibleClusters.length; i++) {
 	      const item = visibleClusters[i];
-	      if (!item.displayed) {
+	      if (!item.displayed || item.dirty) {
 	        const returnQueue = true;
 	        redrawQueue[i] = item.redraw(returnQueue);
 	        redrawQueueLength = redrawQueue[i].length;
@@ -35100,6 +35100,10 @@
 	        // this causes an extra browser repaint/reflow, but so be it
 	        this.dom.content.style.maxWidth = "none";
 	      }
+
+	      // same for the width that repositionX has set
+	      this.boxWidth = this.dom.box.style.width;
+	      this.dom.box.style.width = "";
 	    }
 	  }
 
@@ -35135,6 +35139,14 @@
 	   * @param {object} sizes
 	   */
 	  _updateDomComponentsSizes(sizes) {
+	    if (this.data.end) {
+	      this.dom.box.style.width = this.boxWidth;
+	    }
+
+	    // the timeline is hidden, stay dirty to measure again when it is shown
+	    if (!sizes.box.height) {
+	      return;
+	    }
 	    if (this.options.rtl) {
 	      this.dom.box.style.right = "0px";
 	    } else {
