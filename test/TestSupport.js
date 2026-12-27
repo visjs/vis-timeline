@@ -1,5 +1,7 @@
 import { DataSet } from "vis-data/esnext";
 
+import util from "../lib/util.js";
+
 const TestSupport = {
   buildMockItemSet: () => {
     const itemset = {
@@ -33,6 +35,7 @@ const TestSupport = {
         emit: () => {},
       },
       hiddenDates: [],
+      xss: util.xss,
       util: {},
     };
     body.dom.rollingModeBtn = document.createElement("div");

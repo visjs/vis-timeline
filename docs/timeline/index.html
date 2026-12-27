@@ -1855,7 +1855,8 @@ var options = {
           <td>
             Configure the XSS protection behavior of Timeline, which is always
             enabled by default. This means that most attributes and HTML
-            elements are either removed or escaped before output.
+            elements are either removed or escaped before output. The
+            configuration only applies to the Timeline it is set on.
           </td>
         </tr>
         <tr parent="xss" class="hidden">
@@ -1961,16 +1962,26 @@ var options = {
         </tr>
 
         <tr>
-          <td>addCustomTime([time] [, id])</td>
+          <td>addCustomTime([time] [, id] [, options])</td>
           <td>number or String</td>
           <td>
             Add new vertical bar representing a custom time that can be dragged
             by the user. Parameter <code>time</code> can be a Date, Number, or
             String, and is <code>new Date()</code> by default. Parameter
             <code>id</code> can be Number or String and is
-            <code>undefined</code> by default. The <code>id</code>code> is added
-            as CSS class name of the custom time bar, allowing to style multiple
-            time bars differently. The method returns id of the created bar.
+            <code>undefined</code> by default. The <code>id</code> is added as
+            CSS class name of the custom time bar, allowing to style multiple
+            time bars differently. Parameter <code>options</code> is an object
+            with the following option, which cannot be changed after the bar is
+            created:
+            <ul>
+              <li>
+                <code>editable: boolean</code><br />
+                If true (default), the user can drag the bar. If false, the bar
+                can only be moved with <code>setCustomTime</code>.
+              </li>
+            </ul>
+            The method returns id of the created bar.
           </td>
         </tr>
 
@@ -3148,6 +3159,13 @@ var options = {
           </td>
         </tr>
         <tr>
+          <td>Spanish</td>
+          <td>
+            <code>es</code><br />
+            <code>es_ES</code>
+          </td>
+        </tr>
+        <tr>
           <td>Ukrainian</td>
           <td>
             <code>uk</code><br />
@@ -3184,6 +3202,13 @@ var options = {
           </td>
         </tr>
         <tr>
+          <td>Japanese</td>
+          <td>
+            <code>ja</code><br />
+            <code>ja_JP</code>
+          </td>
+        </tr>
+        <tr>
           <td>Swedish</td>
           <td>
             <code>sv</code><br />
@@ -3204,6 +3229,13 @@ var options = {
           <td>
             <code>lt</code><br />
             <code>lt_LT</code><br />
+          </td>
+        </tr>
+        <tr>
+          <td>Hungarian</td>
+          <td>
+            <code>hu</code><br />
+            <code>hu_HU</code>
           </td>
         </tr>
       </table>

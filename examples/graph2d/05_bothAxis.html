@@ -54,6 +54,14 @@
     <br />
     <div id="visualization"></div>
 
+    <h3>Automatic ranges on both axes</h3>
+    <p>
+      The right axis uses a different range. With
+      <code>alignZeros: false</code>, its line should show the full peak at 17,
+      even while following the left grid.
+    </p>
+    <div id="automatic-ranges"></div>
+
     <script type="text/javascript">
       // create a dataSet with groups
       var names = ["SquareShaded", "Bargraph", "Blank", "CircleShaded"];
@@ -137,6 +145,35 @@
         end: "2014-07-03",
       };
       var graph2d = new vis.Graph2d(container, dataset, groups, options);
+
+      var automaticGroups = new vis.DataSet([
+        { id: "left", content: "Left axis" },
+        {
+          id: "right",
+          content: "Right axis",
+          options: { yAxisOrientation: "right" },
+        },
+      ]);
+      var automaticItems = new vis.DataSet([
+        { x: "2014-06-12", y: 8.8, group: "left" },
+        { x: "2014-06-13", y: 10.2, group: "left" },
+        { x: "2014-06-14", y: 8.8, group: "left" },
+        { x: "2014-06-12", y: 2, group: "right" },
+        { x: "2014-06-13", y: 17, group: "right" },
+        { x: "2014-06-14", y: 2, group: "right" },
+      ]);
+      new vis.Graph2d(
+        document.getElementById("automatic-ranges"),
+        automaticItems,
+        automaticGroups,
+        {
+          dataAxis: { alignZeros: false },
+          graphHeight: "300px",
+          legend: true,
+          start: "2014-06-11",
+          end: "2014-06-15",
+        },
+      );
     </script>
   </body>
 </html>
