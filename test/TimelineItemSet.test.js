@@ -136,6 +136,71 @@ describe("Timeline ItemSet", () => {
     assert.deepEqual(itemset.getItems(), internals.testitems);
   });
 
+  describe("adding items from events", () => {
+    let itemset;
+    let added;
+    let itemElement;
+    let child;
+
+    beforeEach(() => {
+      const body = getBasicBody();
+      body.util.toTime = (x) => new Date(x);
+      body.util.getScale = () => "millisecond";
+      body.util.getStep = () => 1;
+      added = [];
+      itemset = new ItemSet(body, {
+        editable: true,
+        snap: null,
+        onAdd(item, callback) {
+          added.push(item);
+          callback(null);
+        },
+      });
+      itemset.setItems(new DataSet());
+      itemElement = document.createElement("div");
+      itemElement["vis-item"] = { id: 1 };
+      child = document.createElement("span");
+      itemElement.appendChild(child);
+    });
+
+    afterEach(() => {
+      itemset.destroy();
+    });
+
+    it("should not add on a double tap on an item or its descendants", () => {
+      for (const target of [itemElement, child]) {
+        itemset._onAddItem({ type: "doubletap", target, center: { x: 100 } });
+      }
+      assert.equal(added.length, 0);
+    });
+
+    it("should add on a double tap in empty space", () => {
+      itemset._onAddItem({
+        type: "doubletap",
+        target: itemset.dom.foreground,
+        center: { x: 100 },
+      });
+      assert.equal(added.length, 1);
+      assert.equal(added[0].content, "new item");
+      assert.equal(added[0].start.valueOf(), 100);
+    });
+
+    it("should still add when dropping onto an existing item", () => {
+      itemset._onAddItem({
+        type: "drop",
+        target: child,
+        center: { x: 100 },
+        dataTransfer: {
+          getData: () => JSON.stringify({ id: 2, content: "dropped item" }),
+        },
+      });
+      assert.equal(added.length, 1);
+      assert.equal(added[0].id, 2);
+      assert.equal(added[0].content, "dropped item");
+      assert.equal(added[0].start.valueOf(), 100);
+    });
+  });
+
   describe("adding items in the visible range", () => {
     const addInRange = (options) => {
       const body = getBasicBody();
@@ -155,6 +220,119 @@ describe("Timeline ItemSet", () => {
       // Showing on add renders and measures each item before it is clustered.
       const itemset = addInRange({ cluster: { maxItems: 1 } });
       assert.equal(itemset.items[1].displayed, false);
+    });
+  });
+
+  describe("update of an item in a visible cluster", () => {
+    // jsdom has no layout: a box is as wide as its style says, else 50
+    let height;
+    let clusterTemplateCalls;
+    const layout = {
+      clientHeight: () => height,
+      offsetHeight: () => height,
+      offsetWidth() {
+        return height && (parseFloat(this.style.width) || 50);
+      },
+    };
+
+    beforeEach(() => {
+      height = 30;
+      clusterTemplateCalls = 0;
+      for (const [name, get] of Object.entries(layout)) {
+        Object.defineProperty(window.HTMLDivElement.prototype, name, {
+          configurable: true,
+          get,
+        });
+      }
+    });
+
+    afterEach(() => {
+      for (const name of Object.keys(layout)) {
+        delete window.HTMLDivElement.prototype[name];
+      }
+    });
+
+    function createClusteredItemSet(end) {
+      const body = getBasicBody();
+      body.range = internals.testrange;
+      body.domProps.center.width = 900;
+      body.range.body.domProps.scrollTop = 0; // makes the group visible
+      body.util.toScreen = (time) => (time - start) / 1000;
+      const start = new Date(2017, 1, 26, 13, 26, 3, 600);
+      const type = end ? "range" : "point";
+      const items = new DataSet([
+        { id: 1, content: "A", start, end, type },
+        { id: 2, content: "B", start, end, type },
+      ]);
+      const itemset = new ItemSet(body, {
+        cluster: { maxItems: 1 },
+        template: (item) => {
+          if (!item.isCluster) return item.content;
+          clusterTemplateCalls++;
+          return item.items.map(({ content }) => content).join(", ");
+        },
+      });
+      itemset.setItems(items);
+      itemset.redraw();
+      assert.equal(itemset.dom.foreground.textContent, "A, B");
+      return { items, itemset };
+    }
+
+    it("should redraw the cluster", () => {
+      const { items, itemset } = createClusteredItemSet();
+
+      items.update({ id: 1, content: "C" });
+      itemset.redraw();
+      assert.equal(itemset.dom.foreground.textContent, "C, B");
+    });
+
+    it("should not redraw the cluster without an update", () => {
+      const { itemset } = createClusteredItemSet();
+      const { range } = itemset.body;
+      const calls = clusterTemplateCalls;
+
+      itemset.redraw();
+      range.start += 100;
+      range.end += 100;
+      itemset.redraw();
+      range.start -= 100;
+      range.end -= 100;
+      assert.equal(clusterTemplateCalls, calls);
+    });
+
+    it("should keep the width of a range cluster when it is selected", () => {
+      const end = new Date(2017, 1, 26, 13, 36, 3, 600);
+      const { itemset } = createClusteredItemSet(end);
+      const [cluster] = itemset.clusters;
+
+      cluster.select();
+      assert.equal(cluster.dom.box.style.width, "601px");
+    });
+
+    it("should measure the content of a range cluster, not its old width", () => {
+      const end = new Date(2017, 1, 26, 13, 36, 3, 600);
+      const { items, itemset } = createClusteredItemSet(end);
+      const [cluster] = itemset.clusters;
+      assert.equal(cluster.dom.box.style.width, "601px");
+
+      items.update({ id: 1, content: "C" });
+      itemset.redraw();
+      assert.equal(cluster.minWidth, 50);
+      assert.equal(cluster.dom.box.style.width, "601px");
+    });
+
+    it("should measure the cluster again after an update while hidden", () => {
+      const { items, itemset } = createClusteredItemSet();
+      const [cluster] = itemset.clusters;
+
+      height = 0;
+      items.update({ id: 1, content: "C" });
+      itemset.redraw();
+      assert.deepEqual([cluster.width, cluster.height], [50, 30]);
+
+      height = 40;
+      itemset.redraw();
+      assert.deepEqual([cluster.width, cluster.height], [50, 40]);
     });
   });
 });
