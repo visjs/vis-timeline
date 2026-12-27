@@ -161,6 +161,7 @@ describe("Timeline ItemSet", () => {
   describe("update of an item in a visible cluster", () => {
     // jsdom has no layout: a box is as wide as its style says, else 50
     let height;
+    let clusterTemplateCalls;
     const layout = {
       clientHeight: () => height,
       offsetHeight: () => height,
@@ -171,6 +172,7 @@ describe("Timeline ItemSet", () => {
 
     beforeEach(() => {
       height = 30;
+      clusterTemplateCalls = 0;
       for (const [name, get] of Object.entries(layout)) {
         Object.defineProperty(window.HTMLDivElement.prototype, name, {
           configurable: true,
@@ -199,10 +201,11 @@ describe("Timeline ItemSet", () => {
       ]);
       const itemset = new ItemSet(body, {
         cluster: { maxItems: 1 },
-        template: (item) =>
-          item.isCluster
-            ? item.items.map(({ content }) => content).join(", ")
-            : item.content,
+        template: (item) => {
+          if (!item.isCluster) return item.content;
+          clusterTemplateCalls++;
+          return item.items.map(({ content }) => content).join(", ");
+        },
       });
       itemset.setItems(items);
       itemset.redraw();
@@ -216,6 +219,29 @@ describe("Timeline ItemSet", () => {
       items.update({ id: 1, content: "C" });
       itemset.redraw();
       assert.equal(itemset.dom.foreground.textContent, "C, B");
+    });
+
+    it("should not redraw the cluster without an update", () => {
+      const { itemset } = createClusteredItemSet();
+      const { range } = itemset.body;
+      const calls = clusterTemplateCalls;
+
+      itemset.redraw();
+      range.start += 100;
+      range.end += 100;
+      itemset.redraw();
+      range.start -= 100;
+      range.end -= 100;
+      assert.equal(clusterTemplateCalls, calls);
+    });
+
+    it("should keep the width of a range cluster when it is selected", () => {
+      const end = new Date(2017, 1, 26, 13, 36, 3, 600);
+      const { itemset } = createClusteredItemSet(end);
+      const [cluster] = itemset.clusters;
+
+      cluster.select();
+      assert.equal(cluster.dom.box.style.width, "601px");
     });
 
     it("should measure the content of a range cluster, not its old width", () => {
