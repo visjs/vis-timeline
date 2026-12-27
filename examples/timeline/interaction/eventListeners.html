@@ -8,6 +8,9 @@
       html {
         font-family: sans-serif;
       }
+      #log {
+        overflow-wrap: anywhere;
+      }
     </style>
 
     <script src="../../../standalone/umd/vis-timeline-graph2d.min.js"></script>
@@ -25,6 +28,9 @@
       <code>mouseDown</code>, <code>mouseUp</code>, <code>mouseOver</code>,
       <code>mouseMove</code>), and listens for changes in the DataSet
       (<code>add</code>, <code>update</code>, or <code>remove</code> items).
+      Double-tap the time axis to see one
+      <code>doubleClick</code>
+      event in the log.
     </p>
     <div id="visualization"></div>
     <p></p>
