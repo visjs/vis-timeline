@@ -30,6 +30,9 @@
       Vertical scrolling is planned, though not yet available. The graphHeight
       also does not conform if only the <code>height</code> is defined.
       <br /><br />
+      Scroll the mouse wheel to pan through time. Hold Alt while scrolling to
+      zoom.
+      <br /><br />
       You can manually disable the automatic sorting of the datapoints by using
       the <code>sort</code> option. However, doing so does reduce the
       optimization of the drawing so if you have a lot of points, keep
@@ -70,6 +73,8 @@
       var dataset = new vis.DataSet(items);
       var options = {
         legend: true,
+        horizontalScroll: true,
+        zoomKey: "altKey",
         sort: false,
         defaultGroup: "doodle",
         graphHeight: "1500px",
