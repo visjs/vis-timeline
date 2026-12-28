@@ -1,28 +1,14 @@
-import assert from "node:assert";
-
-import jsdom_global from "jsdom-global";
 import { DataSet } from "vis-data/esnext";
+import { afterEach, beforeEach, describe, it, vi } from "vitest";
 
 import Timeline from "../lib/timeline/Timeline.js";
 
-const internals = {};
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
-describe("Timeline", () => {
-  before(() => {
-    internals.jsdom = jsdom_global({
-      pretendToBeVisual: true,
-    });
-    global["Element"] = window.Element;
-    global["requestAnimationFrame"] = (cb) => {
-      cb();
-    };
-  });
-
-  after(() => {
-    internals.jsdom();
-  });
-
-  it("should not throw when updating data in close succession", (done) => {
+describe("Timeline", function () {
+  it("should not throw when updating data in close succession", async function () {
     const timeline = new Timeline(document.createElement("div"), []);
 
     const events = [
@@ -32,19 +18,17 @@ describe("Timeline", () => {
 
     timeline.setItems(new DataSet(events));
 
-    setTimeout(() => {
-      timeline.setItems(
-        new DataSet([
-          { start: new Date(), id: 3 },
-          { start: new Date(), id: 4 },
-          { start: new Date(), id: 5 },
-        ]),
-      );
-
-      done();
-    }, 5);
-
     timeline.setSelection([events[0].id], { animation: false });
+
+    await sleep(5);
+
+    timeline.setItems(
+      new DataSet([
+        { start: new Date(), id: 3 },
+        { start: new Date(), id: 4 },
+        { start: new Date(), id: 5 },
+      ]),
+    );
   });
 
   it("setItems(null) should not crash", function () {
@@ -52,7 +36,7 @@ describe("Timeline", () => {
 
     timeline.setItems(null);
   });
-  it("setItems(with custom ID property) should work", function () {
+  it("setItems(with custom ID property) should work", function ({ expect }) {
     const timeline = new Timeline(document.createElement("div"), []);
     const events = [
       { start: new Date(), fooid: 1 },
@@ -62,11 +46,13 @@ describe("Timeline", () => {
     timeline.setItems(dataSet);
     timeline.setSelection([2], { animation: false });
     const selectedIds = timeline.getSelection();
-    assert(selectedIds.length === 1);
-    assert(dataSet.get(selectedIds[0]).fooid === 2);
+    expect(selectedIds.length).toBe(1);
+    expect(dataSet.get(selectedIds[0]).fooid).toBe(2);
   });
 
-  it("fit() should not zoom in on a single item with end: null", () => {
+  it("fit() should not zoom in on a single item with end: null", function ({
+    expect,
+  }) {
     const timeline = new Timeline(document.createElement("div"), [
       { id: 1, start: new Date(2020, 0, 10), end: null },
     ]);
@@ -75,20 +61,21 @@ describe("Timeline", () => {
     });
     timeline.fit({ animation: false });
 
-    assert.deepEqual(timeline.getWindow(), {
+    expect(timeline.getWindow()).toEqual({
       start: new Date(2020, 0, 8),
       end: new Date(2020, 0, 12),
     });
   });
 
-  describe("getItemRange()", () => {
+  describe("getItemRange()", function () {
     const hour = 1000 * 60 * 60;
     const now = Date.now();
 
-    // jsdom has no layout and a timeline without a size is not drawn
+    // happy-dom has no layout and a timeline without a size is not drawn
     const layout = { offsetWidth: 900, offsetHeight: 400 };
 
-    beforeEach(() => {
+    beforeEach(function () {
+      vi.useFakeTimers({ toFake: ["requestAnimationFrame"] });
       for (const [name, size] of Object.entries(layout)) {
         Object.defineProperty(window.HTMLDivElement.prototype, name, {
           configurable: true,
@@ -99,21 +86,24 @@ describe("Timeline", () => {
       }
     });
 
-    afterEach(() => {
+    afterEach(function () {
+      vi.useRealTimers();
       for (const name of Object.keys(layout)) {
         delete window.HTMLDivElement.prototype[name];
       }
     });
 
-    const buildTimeline = (type, options) => {
+    function buildTimeline(type, options) {
       const duration = ["range", "background"].includes(type) ? hour : 0;
-      const buildItem = (id, start) => ({
-        id,
-        content: id,
-        start,
-        end: duration ? start + duration : undefined,
-        type,
-      });
+      function buildItem(id, start) {
+        return {
+          id,
+          content: id,
+          start,
+          end: duration ? start + duration : undefined,
+          type,
+        };
+      }
       const timeline = new Timeline(
         document.createElement("div"),
         [
@@ -123,73 +113,69 @@ describe("Timeline", () => {
         ],
         { autoResize: false, ...options },
       );
-      timeline.redraw();
+      vi.runAllTimers();
       return timeline;
-    };
+    }
 
-    const getDrawnItems = (timeline) =>
-      Array.from(
+    function getDrawnItems(timeline) {
+      return Array.from(
         timeline.dom.root.querySelectorAll(".vis-item-content"),
         (content) => content.textContent,
       ).toSorted();
+    }
 
-    for (const type of ["box", "point", "range", "background"]) {
-      it(`should not leave ${type} items outside the window in the DOM`, () => {
+    it.for(["box", "point", "range", "background"])(
+      "should not leave %s items outside the window in the DOM",
+      function (type, { expect }) {
         const timeline = buildTimeline(type, {
           start: now,
           end: now + 48 * hour,
         });
-        assert.deepEqual(getDrawnItems(timeline), ["near"]);
+        expect(getDrawnItems(timeline)).toEqual(["near"]);
 
         const { min, max } = timeline.getItemRange();
-        assert(min <= now - 30 * 24 * hour);
-        assert(max >= now + 30 * 24 * hour);
-        assert.deepEqual(getDrawnItems(timeline), ["near"]);
-      });
-    }
+        expect(min.valueOf()).toBeLessThanOrEqual(now - 30 * 24 * hour);
+        expect(max.valueOf()).toBeGreaterThanOrEqual(now + 30 * 24 * hour);
+        expect(getDrawnItems(timeline)).toEqual(["near"]);
+      },
+    );
 
-    it("should not leave items before the start option in the DOM", () => {
+    it("should not leave items before the start option in the DOM", function ({
+      expect,
+    }) {
       const timeline = buildTimeline("box", { start: now });
       timeline.redraw();
-      assert.deepEqual(getDrawnItems(timeline), ["future", "near"]);
+      vi.runAllTimers();
+      expect(getDrawnItems(timeline)).toEqual(["future", "near"]);
     });
 
-    it("should draw all items in the right place after the first fit", () => {
-      const { requestAnimationFrame } = global;
-      const frames = [];
-      const runFrames = () => {
-        while (frames.length > 0) frames.shift()();
-      };
-      global.requestAnimationFrame = (callback) => frames.push(callback);
+    it("should draw all items in the right place after the first fit", function ({
+      expect,
+    }) {
+      const timeline = new Timeline(document.createElement("div"), null, {
+        autoResize: false,
+      });
+      vi.runAllTimers();
+      timeline.setItems(
+        [-30, 1, 30].map((day) => ({
+          id: day,
+          content: `day ${day}`,
+          start: now + day * 24 * hour,
+        })),
+      );
+      vi.runAllTimers();
 
-      try {
-        const timeline = new Timeline(document.createElement("div"), null, {
-          autoResize: false,
-        });
-        runFrames();
-        timeline.setItems(
-          [-30, 1, 30].map((day) => ({
-            id: day,
-            content: `day ${day}`,
-            start: now + day * 24 * hour,
-          })),
-        );
-        runFrames();
-
-        for (const item of Object.values(timeline.itemSet.items)) {
-          assert(item.displayed, `${item.id} is not drawn`);
-          assert.equal(item.left, timeline._toScreen(item.data.start));
-        }
-      } finally {
-        global.requestAnimationFrame = requestAnimationFrame;
+      for (const item of Object.values(timeline.itemSet.items)) {
+        expect(item.displayed, `${item.id} is not drawn`).toBe(true);
+        expect(item.left).toBe(timeline._toScreen(item.data.start));
       }
     });
   });
 
-  describe("xss option", () => {
+  describe("xss option", function () {
     const content = '<a href="#" onclick="alert(1)">link</a>';
 
-    const buildTimeline = (options) => {
+    function buildTimeline(options) {
       const timeline = new Timeline(
         document.createElement("div"),
         [{ id: 1, group: 1, content, start: new Date(2020, 0, 1) }],
@@ -198,10 +184,10 @@ describe("Timeline", () => {
       );
       timeline.addCustomTime(new Date(2020, 0, 1), "marker");
       return timeline;
-    };
+    }
 
     // Rendered after all timelines exist, so that a later one could interfere.
-    const render = (timeline) => {
+    function render(timeline) {
       const { groups, items } = timeline.itemSet;
       groups[1].setData({ content });
       items[1].redraw();
@@ -211,54 +197,63 @@ describe("Timeline", () => {
         items[1].dom.content.innerHTML,
         timeline.customTimes[0].marker.innerHTML,
       ];
-    };
+    }
 
-    it("should not affect other timelines on the same page", () => {
+    it("should not affect other timelines on the same page", function ({
+      expect,
+    }) {
       const filtered = buildTimeline({});
       const custom = buildTimeline({
         xss: { filterOptions: { whiteList: { a: ["onclick"] } } },
       });
       const disabled = buildTimeline({ xss: { disabled: true } });
 
-      const expectAll = (html) => [html, html, html];
-      assert.deepEqual(render(filtered), expectAll('<a href="#">link</a>'));
-      assert.deepEqual(
-        render(custom),
+      function expectAll(html) {
+        return [html, html, html];
+      }
+      expect(render(filtered)).toEqual(expectAll('<a href="#">link</a>'));
+      expect(render(custom)).toEqual(
         expectAll('<a onclick="alert(1)">link</a>'),
       );
-      assert.deepEqual(render(disabled), expectAll(content));
+      expect(render(disabled)).toEqual(expectAll(content));
     });
   });
 
-  describe("addCustomTime", () => {
-    const addBar = (options) => {
+  describe("addCustomTime", function () {
+    function addBar(options) {
       const timeline = new Timeline(document.createElement("div"), []);
       timeline.addCustomTime(new Date(2020, 0, 10), "bar", options);
       return timeline;
-    };
+    }
 
-    it("should let the user drag the bar by default", () => {
+    it("should let the user drag the bar by default", function ({ expect }) {
       const [customTime] = addBar().customTimes;
 
-      assert.ok(customTime.hammer);
-      assert.ok(!customTime.bar.classList.contains("vis-custom-time-fixed"));
+      expect(customTime.hammer).toBeTruthy();
+      expect(customTime.bar.classList.contains("vis-custom-time-fixed")).toBe(
+        false,
+      );
     });
 
-    it("should not let the user drag the bar if editable is false", () => {
+    it("should not let the user drag the bar if editable is false", function ({
+      expect,
+    }) {
       const timeline = addBar({ editable: false });
       const [customTime] = timeline.customTimes;
 
       // The timeline's own editable option is about the items.
       timeline.setOptions({ editable: true });
 
-      assert.equal(customTime.hammer, undefined);
-      assert.ok(customTime.bar.classList.contains("vis-custom-time-fixed"));
+      expect(customTime.hammer).toBeUndefined();
+      expect(customTime.bar.classList.contains("vis-custom-time-fixed")).toBe(
+        true,
+      );
 
       const time = new Date(2020, 0, 20);
       timeline.setCustomTime(time, "bar");
-      assert.deepEqual(timeline.getCustomTime("bar"), time);
+      expect(timeline.getCustomTime("bar")).toEqual(time);
       timeline.removeCustomTime("bar");
-      assert.equal(timeline.customTimes.length, 0);
+      expect(timeline.customTimes.length).toBe(0);
     });
   });
 });

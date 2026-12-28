@@ -1,7 +1,5 @@
-import assert from "node:assert";
-
-import jsdom_global from "jsdom-global";
 import { DataSet } from "vis-data/esnext";
+import { afterEach, beforeAll, beforeEach, describe, it } from "vitest";
 
 import ItemSet from "../lib/timeline/component/ItemSet.js";
 import * as DateUtil from "../lib/timeline/DateUtil.js";
@@ -11,10 +9,8 @@ import TestSupport from "./TestSupport.js";
 
 const internals = {};
 
-describe("Timeline ItemSet", () => {
-  before(() => {
-    internals.jsdom = jsdom_global();
-
+describe("Timeline ItemSet", function () {
+  beforeAll(function () {
     const rangeBody = TestSupport.buildSimpleTimelineRangeBody();
     internals.testrange = new Range(rangeBody);
     internals.testrange.setRange(
@@ -45,11 +41,7 @@ describe("Timeline ItemSet", () => {
     });
   });
 
-  after(() => {
-    internals.jsdom();
-  });
-
-  const getBasicBody = () => {
+  function getBasicBody() {
     const body = {
       dom: {
         container: document.createElement("div"),
@@ -76,52 +68,52 @@ describe("Timeline ItemSet", () => {
         scrollTopMin: 0,
       },
       emitter: {
-        on: () => {
+        on: function () {
           return {};
         },
-        emit: () => {},
+        emit: function () {},
       },
       util: {},
       xss: util.xss,
     };
     return body;
-  };
+  }
 
-  it("should initialise with minimal data", () => {
+  it("should initialise with minimal data", function ({ expect }) {
     const body = getBasicBody();
     const itemset = new ItemSet(body, {});
-    assert(itemset);
+    expect(itemset).toBeTruthy();
   });
 
-  it("should redraw() and have the right classNames", () => {
+  it("should redraw() and have the right classNames", function ({ expect }) {
     const body = getBasicBody();
     body.range = internals.testrange;
     const itemset = new ItemSet(body, {});
     itemset.redraw();
-    assert.equal(itemset.dom.frame.className, "vis-itemset");
-    assert.equal(itemset.dom.background.className, "vis-background");
-    assert.equal(itemset.dom.foreground.className, "vis-foreground");
-    assert.equal(itemset.dom.axis.className, "vis-axis");
-    assert.equal(itemset.dom.labelSet.className, "vis-labelset");
+    expect(itemset.dom.frame.className).toBe("vis-itemset");
+    expect(itemset.dom.background.className).toBe("vis-background");
+    expect(itemset.dom.foreground.className).toBe("vis-foreground");
+    expect(itemset.dom.axis.className).toBe("vis-axis");
+    expect(itemset.dom.labelSet.className).toBe("vis-labelset");
   });
 
-  it("should start with no items", () => {
+  it("should start with no items", function ({ expect }) {
     const body = getBasicBody();
     const itemset = new ItemSet(body, {});
-    assert.equal(itemset.getItems(), null);
+    expect(itemset.getItems()).toBeNull();
   });
 
-  it("should store items correctly", () => {
+  it("should store items correctly", function ({ expect }) {
     const body = getBasicBody();
     body.range = internals.testrange;
-    body.util.toScreen = (time) => {
+    body.util.toScreen = function (time) {
       return DateUtil.toScreen(
         {
           body: {
             hiddenDates: [],
           },
           range: {
-            conversion: () => {
+            conversion: function () {
               return { offset: 0, scale: 100 };
             },
           },
@@ -132,21 +124,27 @@ describe("Timeline ItemSet", () => {
     };
     const itemset = new ItemSet(body, {});
     itemset.setItems(internals.testitems);
-    assert.equal(itemset.getItems().length, 2);
-    assert.deepEqual(itemset.getItems(), internals.testitems);
+    expect(itemset.getItems().length).toBe(2);
+    expect(itemset.getItems()).toEqual(internals.testitems);
   });
 
-  describe("adding items from events", () => {
+  describe("adding items from events", function () {
     let itemset;
     let added;
     let itemElement;
     let child;
 
-    beforeEach(() => {
+    beforeEach(function () {
       const body = getBasicBody();
-      body.util.toTime = (x) => new Date(x);
-      body.util.getScale = () => "millisecond";
-      body.util.getStep = () => 1;
+      body.util.toTime = function (x) {
+        return new Date(x);
+      };
+      body.util.getScale = function () {
+        return "millisecond";
+      };
+      body.util.getStep = function () {
+        return 1;
+      };
       added = [];
       itemset = new ItemSet(body, {
         editable: true,
@@ -163,79 +161,95 @@ describe("Timeline ItemSet", () => {
       itemElement.appendChild(child);
     });
 
-    afterEach(() => {
+    afterEach(function () {
       itemset.destroy();
     });
 
-    it("should not add on a double tap on an item or its descendants", () => {
+    it("should not add on a double tap on an item or its descendants", function ({
+      expect,
+    }) {
       for (const target of [itemElement, child]) {
         itemset._onAddItem({ type: "doubletap", target, center: { x: 100 } });
       }
-      assert.equal(added.length, 0);
+      expect(added.length).toBe(0);
     });
 
-    it("should add on a double tap in empty space", () => {
+    it("should add on a double tap in empty space", function ({ expect }) {
       itemset._onAddItem({
         type: "doubletap",
         target: itemset.dom.foreground,
         center: { x: 100 },
       });
-      assert.equal(added.length, 1);
-      assert.equal(added[0].content, "new item");
-      assert.equal(added[0].start.valueOf(), 100);
+      expect(added.length).toBe(1);
+      expect(added[0].content).toBe("new item");
+      expect(added[0].start.valueOf()).toBe(100);
     });
 
-    it("should still add when dropping onto an existing item", () => {
+    it("should still add when dropping onto an existing item", function ({
+      expect,
+    }) {
       itemset._onAddItem({
         type: "drop",
         target: child,
         center: { x: 100 },
         dataTransfer: {
-          getData: () => JSON.stringify({ id: 2, content: "dropped item" }),
+          getData: function () {
+            return JSON.stringify({ id: 2, content: "dropped item" });
+          },
         },
       });
-      assert.equal(added.length, 1);
-      assert.equal(added[0].id, 2);
-      assert.equal(added[0].content, "dropped item");
-      assert.equal(added[0].start.valueOf(), 100);
+      expect(added.length).toBe(1);
+      expect(added[0].id).toBe(2);
+      expect(added[0].content).toBe("dropped item");
+      expect(added[0].start.valueOf()).toBe(100);
     });
   });
 
-  describe("adding items in the visible range", () => {
-    const addInRange = (options) => {
+  describe("adding items in the visible range", function () {
+    function addInRange(options) {
       const body = getBasicBody();
       body.range = internals.testrange;
-      body.util.toScreen = () => 0;
+      body.util.toScreen = function () {
+        return 0;
+      };
       const itemset = new ItemSet(body, options);
       itemset.setItems(internals.testitems);
       return itemset;
-    };
+    }
 
-    it("should show the item right away without clustering", () => {
+    it("should show the item right away without clustering", function ({
+      expect,
+    }) {
       const itemset = addInRange({});
-      assert.equal(itemset.items[1].displayed, true);
+      expect(itemset.items[1].displayed).toBe(true);
     });
 
-    it("should leave showing to the redraw with clustering", () => {
+    it("should leave showing to the redraw with clustering", function ({
+      expect,
+    }) {
       // Showing on add renders and measures each item before it is clustered.
       const itemset = addInRange({ cluster: { maxItems: 1 } });
-      assert.equal(itemset.items[1].displayed, false);
+      expect(itemset.items[1].displayed).toBe(false);
     });
   });
 
-  describe("update of an item in a visible cluster", () => {
-    // jsdom has no layout: a box is as wide as its style says, else 50
+  describe("update of an item in a visible cluster", function () {
+    // happy-dom has no layout: a box is as wide as its style says, else 50
     let height;
     let clusterTemplateCalls;
     const layout = {
-      clientHeight: () => height,
-      offsetHeight: () => height,
+      clientHeight: function () {
+        return height;
+      },
+      offsetHeight: function () {
+        return height;
+      },
       offsetWidth() {
         return height && (parseFloat(this.style.width) || 50);
       },
     };
 
-    beforeEach(() => {
+    beforeEach(function () {
       height = 30;
       clusterTemplateCalls = 0;
       for (const [name, get] of Object.entries(layout)) {
@@ -246,18 +260,20 @@ describe("Timeline ItemSet", () => {
       }
     });
 
-    afterEach(() => {
+    afterEach(function () {
       for (const name of Object.keys(layout)) {
         delete window.HTMLDivElement.prototype[name];
       }
     });
 
-    function createClusteredItemSet(end) {
+    function createClusteredItemSet(expect, end) {
       const body = getBasicBody();
       body.range = internals.testrange;
       body.domProps.center.width = 900;
       body.range.body.domProps.scrollTop = 0; // makes the group visible
-      body.util.toScreen = (time) => (time - start) / 1000;
+      body.util.toScreen = function (time) {
+        return (time - start) / 1000;
+      };
       const start = new Date(2017, 1, 26, 13, 26, 3, 600);
       const type = end ? "range" : "point";
       const items = new DataSet([
@@ -266,28 +282,34 @@ describe("Timeline ItemSet", () => {
       ]);
       const itemset = new ItemSet(body, {
         cluster: { maxItems: 1 },
-        template: (item) => {
+        template: function (item) {
           if (!item.isCluster) return item.content;
           clusterTemplateCalls++;
-          return item.items.map(({ content }) => content).join(", ");
+          return item.items
+            .map(function ({ content }) {
+              return content;
+            })
+            .join(", ");
         },
       });
       itemset.setItems(items);
       itemset.redraw();
-      assert.equal(itemset.dom.foreground.textContent, "A, B");
+      expect(itemset.dom.foreground.textContent).toBe("A, B");
       return { items, itemset };
     }
 
-    it("should redraw the cluster", () => {
-      const { items, itemset } = createClusteredItemSet();
+    it("should redraw the cluster", function ({ expect }) {
+      const { items, itemset } = createClusteredItemSet(expect);
 
       items.update({ id: 1, content: "C" });
       itemset.redraw();
-      assert.equal(itemset.dom.foreground.textContent, "C, B");
+      expect(itemset.dom.foreground.textContent).toBe("C, B");
     });
 
-    it("should not redraw the cluster without an update", () => {
-      const { itemset } = createClusteredItemSet();
+    it("should not redraw the cluster without an update", function ({
+      expect,
+    }) {
+      const { itemset } = createClusteredItemSet(expect);
       const { range } = itemset.body;
       const calls = clusterTemplateCalls;
 
@@ -297,42 +319,48 @@ describe("Timeline ItemSet", () => {
       itemset.redraw();
       range.start -= 100;
       range.end -= 100;
-      assert.equal(clusterTemplateCalls, calls);
+      expect(clusterTemplateCalls).toBe(calls);
     });
 
-    it("should keep the width of a range cluster when it is selected", () => {
+    it("should keep the width of a range cluster when it is selected", function ({
+      expect,
+    }) {
       const end = new Date(2017, 1, 26, 13, 36, 3, 600);
-      const { itemset } = createClusteredItemSet(end);
+      const { itemset } = createClusteredItemSet(expect, end);
       const [cluster] = itemset.clusters;
 
       cluster.select();
-      assert.equal(cluster.dom.box.style.width, "601px");
+      expect(cluster.dom.box.style.width).toBe("601px");
     });
 
-    it("should measure the content of a range cluster, not its old width", () => {
+    it("should measure the content of a range cluster, not its old width", function ({
+      expect,
+    }) {
       const end = new Date(2017, 1, 26, 13, 36, 3, 600);
-      const { items, itemset } = createClusteredItemSet(end);
+      const { items, itemset } = createClusteredItemSet(expect, end);
       const [cluster] = itemset.clusters;
-      assert.equal(cluster.dom.box.style.width, "601px");
+      expect(cluster.dom.box.style.width).toBe("601px");
 
       items.update({ id: 1, content: "C" });
       itemset.redraw();
-      assert.equal(cluster.minWidth, 50);
-      assert.equal(cluster.dom.box.style.width, "601px");
+      expect(cluster.minWidth).toBe(50);
+      expect(cluster.dom.box.style.width).toBe("601px");
     });
 
-    it("should measure the cluster again after an update while hidden", () => {
-      const { items, itemset } = createClusteredItemSet();
+    it("should measure the cluster again after an update while hidden", function ({
+      expect,
+    }) {
+      const { items, itemset } = createClusteredItemSet(expect);
       const [cluster] = itemset.clusters;
 
       height = 0;
       items.update({ id: 1, content: "C" });
       itemset.redraw();
-      assert.deepEqual([cluster.width, cluster.height], [50, 30]);
+      expect([cluster.width, cluster.height]).toEqual([50, 30]);
 
       height = 40;
       itemset.redraw();
-      assert.deepEqual([cluster.width, cluster.height], [50, 40]);
+      expect([cluster.width, cluster.height]).toEqual([50, 40]);
     });
   });
 });
