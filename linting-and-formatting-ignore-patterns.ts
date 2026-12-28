@@ -1,6 +1,5 @@
 export const ignorePatterns: string[] = [
   "*.min.css",
-  "/__snapshots__/",
   "/docs/js/",
   "/docs/js/",
   "/examples/timeline/other/requirejs/scripts/require.js",

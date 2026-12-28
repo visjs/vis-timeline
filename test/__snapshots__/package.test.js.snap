@@ -1,0 +1,339 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Package > Exported files 1`] = `
+Object {
+  "files": Object {
+    "HISTORY.md": Object {
+      "empty": false,
+    },
+    "LICENSE.Apache-2.0.txt": Object {
+      "empty": false,
+    },
+    "LICENSE.MIT.txt": Object {
+      "empty": false,
+    },
+    "LICENSE.md": Object {
+      "empty": false,
+    },
+    "README.md": Object {
+      "empty": false,
+    },
+    "declarations/entry-esnext.d.ts": Object {
+      "empty": false,
+    },
+    "declarations/entry-peer.d.ts": Object {
+      "empty": false,
+    },
+    "declarations/entry-standalone.d.ts": Object {
+      "empty": false,
+    },
+    "declarations/index.d.ts": Object {
+      "empty": false,
+    },
+    "dist/types/entry-esnext.d.ts": Object {
+      "empty": false,
+    },
+    "dist/types/entry-peer.d.ts": Object {
+      "empty": false,
+    },
+    "dist/types/entry-standalone.d.ts": Object {
+      "empty": false,
+    },
+    "dist/types/index.d.ts": Object {
+      "empty": false,
+    },
+    "dist/vis-timeline-graph2d.css": Object {
+      "empty": false,
+    },
+    "dist/vis-timeline-graph2d.esm.js": Object {
+      "empty": false,
+    },
+    "dist/vis-timeline-graph2d.esm.js.map": Object {
+      "empty": false,
+    },
+    "dist/vis-timeline-graph2d.min.cjs": Object {
+      "empty": false,
+    },
+    "dist/vis-timeline-graph2d.min.cjs.map": Object {
+      "empty": false,
+    },
+    "dist/vis-timeline-graph2d.min.css": Object {
+      "empty": false,
+    },
+    "dist/vis-timeline-graph2d.min.js": Object {
+      "empty": false,
+    },
+    "dist/vis-timeline-graph2d.min.js.map": Object {
+      "empty": false,
+    },
+    "dist/vis-timeline-graph2d.mjs": Object {
+      "empty": false,
+    },
+    "dist/vis-timeline-graph2d.mjs.map": Object {
+      "empty": false,
+    },
+    "esnext/esm/index.d.ts": Object {
+      "empty": false,
+    },
+    "esnext/esm/index.js": Object {
+      "empty": false,
+    },
+    "esnext/esm/vis-timeline-graph2d.d.ts": Object {
+      "empty": false,
+    },
+    "esnext/esm/vis-timeline-graph2d.js": Object {
+      "empty": false,
+    },
+    "esnext/esm/vis-timeline-graph2d.js.map": Object {
+      "empty": false,
+    },
+    "esnext/esm/vis-timeline-graph2d.min.d.ts": Object {
+      "empty": false,
+    },
+    "esnext/esm/vis-timeline-graph2d.min.js": Object {
+      "empty": false,
+    },
+    "esnext/esm/vis-timeline-graph2d.min.js.map": Object {
+      "empty": false,
+    },
+    "esnext/esm/vis-timeline-graph2d.min.mjs": Object {
+      "empty": false,
+    },
+    "esnext/esm/vis-timeline-graph2d.min.mjs.map": Object {
+      "empty": false,
+    },
+    "esnext/esm/vis-timeline-graph2d.mjs": Object {
+      "empty": false,
+    },
+    "esnext/esm/vis-timeline-graph2d.mjs.map": Object {
+      "empty": false,
+    },
+    "esnext/index.d.ts": Object {
+      "empty": false,
+    },
+    "esnext/index.js": Object {
+      "empty": false,
+    },
+    "esnext/umd/index.d.ts": Object {
+      "empty": false,
+    },
+    "esnext/umd/index.js": Object {
+      "empty": false,
+    },
+    "esnext/umd/vis-timeline-graph2d.cjs": Object {
+      "empty": false,
+    },
+    "esnext/umd/vis-timeline-graph2d.cjs.map": Object {
+      "empty": false,
+    },
+    "esnext/umd/vis-timeline-graph2d.d.ts": Object {
+      "empty": false,
+    },
+    "esnext/umd/vis-timeline-graph2d.js": Object {
+      "empty": false,
+    },
+    "esnext/umd/vis-timeline-graph2d.js.map": Object {
+      "empty": false,
+    },
+    "esnext/umd/vis-timeline-graph2d.min.cjs": Object {
+      "empty": false,
+    },
+    "esnext/umd/vis-timeline-graph2d.min.cjs.map": Object {
+      "empty": false,
+    },
+    "esnext/umd/vis-timeline-graph2d.min.d.ts": Object {
+      "empty": false,
+    },
+    "esnext/umd/vis-timeline-graph2d.min.js": Object {
+      "empty": false,
+    },
+    "esnext/umd/vis-timeline-graph2d.min.js.map": Object {
+      "empty": false,
+    },
+    "package.json": Object {
+      "empty": false,
+    },
+    "peer/esm/index.d.ts": Object {
+      "empty": false,
+    },
+    "peer/esm/index.js": Object {
+      "empty": false,
+    },
+    "peer/esm/vis-timeline-graph2d.d.ts": Object {
+      "empty": false,
+    },
+    "peer/esm/vis-timeline-graph2d.js": Object {
+      "empty": false,
+    },
+    "peer/esm/vis-timeline-graph2d.js.map": Object {
+      "empty": false,
+    },
+    "peer/esm/vis-timeline-graph2d.min.d.ts": Object {
+      "empty": false,
+    },
+    "peer/esm/vis-timeline-graph2d.min.js": Object {
+      "empty": false,
+    },
+    "peer/esm/vis-timeline-graph2d.min.js.map": Object {
+      "empty": false,
+    },
+    "peer/esm/vis-timeline-graph2d.min.mjs": Object {
+      "empty": false,
+    },
+    "peer/esm/vis-timeline-graph2d.min.mjs.map": Object {
+      "empty": false,
+    },
+    "peer/esm/vis-timeline-graph2d.mjs": Object {
+      "empty": false,
+    },
+    "peer/esm/vis-timeline-graph2d.mjs.map": Object {
+      "empty": false,
+    },
+    "peer/index.d.ts": Object {
+      "empty": false,
+    },
+    "peer/index.js": Object {
+      "empty": false,
+    },
+    "peer/umd/index.d.ts": Object {
+      "empty": false,
+    },
+    "peer/umd/index.js": Object {
+      "empty": false,
+    },
+    "peer/umd/vis-timeline-graph2d.cjs": Object {
+      "empty": false,
+    },
+    "peer/umd/vis-timeline-graph2d.cjs.map": Object {
+      "empty": false,
+    },
+    "peer/umd/vis-timeline-graph2d.d.ts": Object {
+      "empty": false,
+    },
+    "peer/umd/vis-timeline-graph2d.js": Object {
+      "empty": false,
+    },
+    "peer/umd/vis-timeline-graph2d.js.map": Object {
+      "empty": false,
+    },
+    "peer/umd/vis-timeline-graph2d.min.cjs": Object {
+      "empty": false,
+    },
+    "peer/umd/vis-timeline-graph2d.min.cjs.map": Object {
+      "empty": false,
+    },
+    "peer/umd/vis-timeline-graph2d.min.d.ts": Object {
+      "empty": false,
+    },
+    "peer/umd/vis-timeline-graph2d.min.js": Object {
+      "empty": false,
+    },
+    "peer/umd/vis-timeline-graph2d.min.js.map": Object {
+      "empty": false,
+    },
+    "standalone/esm/index.d.ts": Object {
+      "empty": false,
+    },
+    "standalone/esm/index.js": Object {
+      "empty": false,
+    },
+    "standalone/esm/vis-timeline-graph2d.d.ts": Object {
+      "empty": false,
+    },
+    "standalone/esm/vis-timeline-graph2d.js": Object {
+      "empty": false,
+    },
+    "standalone/esm/vis-timeline-graph2d.js.map": Object {
+      "empty": false,
+    },
+    "standalone/esm/vis-timeline-graph2d.min.d.ts": Object {
+      "empty": false,
+    },
+    "standalone/esm/vis-timeline-graph2d.min.js": Object {
+      "empty": false,
+    },
+    "standalone/esm/vis-timeline-graph2d.min.js.map": Object {
+      "empty": false,
+    },
+    "standalone/esm/vis-timeline-graph2d.min.mjs": Object {
+      "empty": false,
+    },
+    "standalone/esm/vis-timeline-graph2d.min.mjs.map": Object {
+      "empty": false,
+    },
+    "standalone/esm/vis-timeline-graph2d.mjs": Object {
+      "empty": false,
+    },
+    "standalone/esm/vis-timeline-graph2d.mjs.map": Object {
+      "empty": false,
+    },
+    "standalone/index.d.ts": Object {
+      "empty": false,
+    },
+    "standalone/index.js": Object {
+      "empty": false,
+    },
+    "standalone/umd/index.d.ts": Object {
+      "empty": false,
+    },
+    "standalone/umd/index.js": Object {
+      "empty": false,
+    },
+    "standalone/umd/vis-timeline-graph2d.cjs": Object {
+      "empty": false,
+    },
+    "standalone/umd/vis-timeline-graph2d.cjs.map": Object {
+      "empty": false,
+    },
+    "standalone/umd/vis-timeline-graph2d.d.ts": Object {
+      "empty": false,
+    },
+    "standalone/umd/vis-timeline-graph2d.js": Object {
+      "empty": false,
+    },
+    "standalone/umd/vis-timeline-graph2d.js.map": Object {
+      "empty": false,
+    },
+    "standalone/umd/vis-timeline-graph2d.min.cjs": Object {
+      "empty": false,
+    },
+    "standalone/umd/vis-timeline-graph2d.min.cjs.map": Object {
+      "empty": false,
+    },
+    "standalone/umd/vis-timeline-graph2d.min.d.ts": Object {
+      "empty": false,
+    },
+    "standalone/umd/vis-timeline-graph2d.min.js": Object {
+      "empty": false,
+    },
+    "standalone/umd/vis-timeline-graph2d.min.js.map": Object {
+      "empty": false,
+    },
+    "styles/vis-timeline-graph2d.css": Object {
+      "empty": false,
+    },
+    "styles/vis-timeline-graph2d.css.map": Object {
+      "empty": false,
+    },
+    "styles/vis-timeline-graph2d.min.css": Object {
+      "empty": false,
+    },
+    "styles/vis-timeline-graph2d.min.css.map": Object {
+      "empty": false,
+    },
+    "types/entry-esnext.d.ts": Object {
+      "empty": false,
+    },
+    "types/entry-peer.d.ts": Object {
+      "empty": false,
+    },
+    "types/entry-standalone.d.ts": Object {
+      "empty": false,
+    },
+    "types/index.d.ts": Object {
+      "empty": false,
+    },
+  },
+  "name": "vis-timeline",
+}
+`;

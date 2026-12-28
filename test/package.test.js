@@ -1,10 +1,13 @@
-import snapshot from "snap-shot-it";
+import { describe, it } from "vitest";
 
 import { inspectNpmPack } from "vis-dev-utils";
 
 describe("Package", function () {
-  it("Exported files", function () {
-    this.timeout("5m");
-    snapshot(inspectNpmPack());
-  });
+  it(
+    "Exported files",
+    function ({ expect }) {
+      expect(inspectNpmPack()).toMatchSnapshot();
+    },
+    5 * 60 * 1000,
+  );
 });
