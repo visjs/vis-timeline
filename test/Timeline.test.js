@@ -81,6 +81,111 @@ describe("Timeline", () => {
     });
   });
 
+  describe("getItemRange()", () => {
+    const hour = 1000 * 60 * 60;
+    const now = Date.now();
+
+    // jsdom has no layout and a timeline without a size is not drawn
+    const layout = { offsetWidth: 900, offsetHeight: 400 };
+
+    beforeEach(() => {
+      for (const [name, size] of Object.entries(layout)) {
+        Object.defineProperty(window.HTMLDivElement.prototype, name, {
+          configurable: true,
+          get() {
+            return this.classList.contains("vis-timeline") ? size : 0;
+          },
+        });
+      }
+    });
+
+    afterEach(() => {
+      for (const name of Object.keys(layout)) {
+        delete window.HTMLDivElement.prototype[name];
+      }
+    });
+
+    const buildTimeline = (type, options) => {
+      const duration = ["range", "background"].includes(type) ? hour : 0;
+      const buildItem = (id, start) => ({
+        id,
+        content: id,
+        start,
+        end: duration ? start + duration : undefined,
+        type,
+      });
+      const timeline = new Timeline(
+        document.createElement("div"),
+        [
+          buildItem("past", now - 30 * 24 * hour),
+          buildItem("near", now + 24 * hour),
+          buildItem("future", now + 30 * 24 * hour),
+        ],
+        { autoResize: false, ...options },
+      );
+      timeline.redraw();
+      return timeline;
+    };
+
+    const getDrawnItems = (timeline) =>
+      Array.from(
+        timeline.dom.root.querySelectorAll(".vis-item-content"),
+        (content) => content.textContent,
+      ).toSorted();
+
+    for (const type of ["box", "point", "range", "background"]) {
+      it(`should not leave ${type} items outside the window in the DOM`, () => {
+        const timeline = buildTimeline(type, {
+          start: now,
+          end: now + 48 * hour,
+        });
+        assert.deepEqual(getDrawnItems(timeline), ["near"]);
+
+        const { min, max } = timeline.getItemRange();
+        assert(min <= now - 30 * 24 * hour);
+        assert(max >= now + 30 * 24 * hour);
+        assert.deepEqual(getDrawnItems(timeline), ["near"]);
+      });
+    }
+
+    it("should not leave items before the start option in the DOM", () => {
+      const timeline = buildTimeline("box", { start: now });
+      timeline.redraw();
+      assert.deepEqual(getDrawnItems(timeline), ["future", "near"]);
+    });
+
+    it("should draw all items in the right place after the first fit", () => {
+      const { requestAnimationFrame } = global;
+      const frames = [];
+      const runFrames = () => {
+        while (frames.length > 0) frames.shift()();
+      };
+      global.requestAnimationFrame = (callback) => frames.push(callback);
+
+      try {
+        const timeline = new Timeline(document.createElement("div"), null, {
+          autoResize: false,
+        });
+        runFrames();
+        timeline.setItems(
+          [-30, 1, 30].map((day) => ({
+            id: day,
+            content: `day ${day}`,
+            start: now + day * 24 * hour,
+          })),
+        );
+        runFrames();
+
+        for (const item of Object.values(timeline.itemSet.items)) {
+          assert(item.displayed, `${item.id} is not drawn`);
+          assert.equal(item.left, timeline._toScreen(item.data.start));
+        }
+      } finally {
+        global.requestAnimationFrame = requestAnimationFrame;
+      }
+    });
+  });
+
   describe("xss option", () => {
     const content = '<a href="#" onclick="alert(1)">link</a>';
 
