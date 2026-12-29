@@ -67,6 +67,21 @@ describe("Timeline", function () {
     });
   });
 
+  it("should ignore a scroll event that arrives after destroy", function ({
+    expect,
+  }) {
+    const timeline = new Timeline(document.createElement("div"), [], {
+      verticalScroll: true,
+    });
+    const { leftContainer, rightContainer } = timeline.dom;
+    timeline.destroy();
+
+    expect(() => {
+      leftContainer.dispatchEvent(new window.Event("scroll"));
+      rightContainer.dispatchEvent(new window.Event("scroll"));
+    }).not.toThrow();
+  });
+
   describe("xss option", function () {
     const content = '<a href="#" onclick="alert(1)">link</a>';
 
