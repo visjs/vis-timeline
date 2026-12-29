@@ -1,6 +1,5 @@
-import assert from "node:assert";
-
 import moment from "moment";
+import { describe, it } from "vitest";
 
 import util from "../lib/util.js";
 
@@ -8,177 +7,173 @@ var ASPDateRegex = /^\/?Date\((-?\d+)/i;
 
 describe("util", function () {
   describe("convert", function () {
-    it("handles null", function () {
-      assert.equal(util.convert(null), null);
+    it("handles null", function ({ expect }) {
+      expect(util.convert(null)).toBe(null);
     });
 
-    it("handles undefined", function () {
-      assert.equal(util.convert(undefined), undefined);
+    it("handles undefined", function ({ expect }) {
+      expect(util.convert(undefined)).toBe(undefined);
     });
 
-    it("undefined type returns original object", function () {
-      assert.deepEqual(util.convert({}), {});
+    it("undefined type returns original object", function ({ expect }) {
+      expect(util.convert({})).toStrictEqual({});
     });
 
-    it("non-string type throws", function () {
-      assert.throws(
-        function () {
-          util.convert({}, {});
-        },
-        Error,
-        null,
-      );
+    it("non-string type throws", function ({ expect }) {
+      expect(function () {
+        util.convert({}, {});
+      }).toThrow(Error);
     });
 
-    it("converts to boolean", function () {
-      assert(util.convert({}, "boolean"));
+    it("converts to boolean", function ({ expect }) {
+      expect(util.convert({}, "boolean")).toBe(true);
     });
 
-    it("converts to number", function () {
-      assert.equal(typeof util.convert("1198908717056", "number"), "number");
+    it("converts to number", function ({ expect }) {
+      expect(typeof util.convert("1198908717056", "number")).toBe("number");
     });
 
-    it("converts to String", function () {
-      assert.equal(typeof util.convert({}, "string"), "string");
+    it("converts to String", function ({ expect }) {
+      expect(typeof util.convert({}, "string")).toBe("string");
     });
 
-    it("converts to Date from Number", function () {
+    it("converts to Date from Number", function ({ expect }) {
       const d1 = util.convert(1198908717056, "Date");
-      assert(d1 instanceof Date);
-      assert(!isNaN(d1.valueOf()));
+      expect(d1).toBeInstanceOf(Date);
+      expect(isNaN(d1.valueOf())).toBe(false);
     });
 
-    it("converts to Date from epoch int stored as String", function () {
+    it("converts to Date from epoch int stored as String", function ({
+      expect,
+    }) {
       const d1 = util.convert("1198908717056", "Date");
-      assert(d1 instanceof Date);
-      assert(!isNaN(d1.valueOf()));
+      expect(d1).toBeInstanceOf(Date);
+      expect(isNaN(d1.valueOf())).toBe(false);
     });
 
-    it("converting epoch int stored as String === epoch int stored as int", function () {
+    it("converting epoch int stored as String === epoch int stored as int", function ({
+      expect,
+    }) {
       const d1 = util.convert("1198908717056", "Date");
       const d2 = util.convert(1198908717056, "Date");
-      assert.strictEqual(d1.valueOf(), d2.valueOf());
+      expect(d1.valueOf()).toBe(d2.valueOf());
     });
 
-    it("converts ISO dates to midnight in local TZ", function () {
+    it("converts ISO dates to midnight in local TZ", function ({ expect }) {
       const dateISO = util.convert("2020-04-20", "Date");
       const dttmISO = util.convert("2020-04-20T00:00:00", "Date");
 
-      assert(dateISO instanceof Date);
-      assert(dttmISO instanceof Date);
+      expect(dateISO).toBeInstanceOf(Date);
+      expect(dttmISO).toBeInstanceOf(Date);
 
-      assert(!isNaN(dateISO.valueOf()));
-      assert(!isNaN(dttmISO.valueOf()));
+      expect(isNaN(dateISO.valueOf())).toBe(false);
+      expect(isNaN(dttmISO.valueOf())).toBe(false);
 
-      assert.strictEqual(dateISO.valueOf(), dttmISO.valueOf());
+      expect(dateISO.valueOf()).toBe(dttmISO.valueOf());
     });
 
-    it("converts to Date from Moment", function () {
-      assert(util.convert(new moment(), "Date") instanceof Date);
+    it("converts to Date from Moment", function ({ expect }) {
+      expect(util.convert(new moment(), "Date")).toBeInstanceOf(Date);
     });
 
-    it("throws when converting unknown object to Date", function () {
-      assert.throws(
-        function () {
-          util.convert({}, "Date");
-        },
-        TypeError,
-        null,
+    it("throws when converting unknown object to Date", function ({ expect }) {
+      expect(function () {
+        util.convert({}, "Date");
+      }).toThrow(TypeError);
+    });
+
+    it("converts to Moment from Number", function ({ expect }) {
+      expect(util.convert(1198908717056, "Moment")).toBeInstanceOf(moment);
+    });
+
+    it("converts to Moment from String", function ({ expect }) {
+      expect(util.convert("2007-12-29T06:11:57.056Z", "Moment")).toBeInstanceOf(
+        moment,
       );
     });
 
-    it("converts to Moment from Number", function () {
-      assert(util.convert(1198908717056, "Moment") instanceof moment);
+    it("converts to Moment from Date", function ({ expect }) {
+      expect(util.convert(new Date(), "Moment")).toBeInstanceOf(moment);
     });
 
-    it("converts to Moment from String", function () {
-      assert(
-        util.convert("2007-12-29T06:11:57.056Z", "Moment") instanceof moment,
+    it("converts to Moment from Moment", function ({ expect }) {
+      expect(util.convert(new moment(), "Moment")).toBeInstanceOf(moment);
+    });
+
+    it("throws when converting unknown object to Moment", function ({
+      expect,
+    }) {
+      expect(function () {
+        util.convert({}, "Moment");
+      }).toThrow(TypeError);
+    });
+
+    it("converts to ISODate from Number", function ({ expect }) {
+      expect(util.convert(1198908717056, "ISODate")).toBeInstanceOf(Date);
+    });
+
+    it("converts to ISODate from String", function ({ expect }) {
+      expect(typeof util.convert("1995-01-01", "ISODate")).toBe("string");
+    });
+
+    it("converts to ISODate from Date - Throws a deprecation warning", function ({
+      expect,
+    }) {
+      expect(typeof util.convert(new Date(), "ISODate")).toBe("string");
+    });
+
+    it("converts to ISODate from Moment", function ({ expect }) {
+      expect(typeof util.convert(new moment(), "ISODate")).toBe("string");
+    });
+
+    it("throws when converting unknown object to ISODate", function ({
+      expect,
+    }) {
+      expect(function () {
+        util.convert({}, "ISODate");
+      }).toThrow(Error);
+    });
+
+    it("converts to ASPDate from Number", function ({ expect }) {
+      expect(ASPDateRegex.test(util.convert(1198908717056, "ASPDate"))).toBe(
+        true,
       );
     });
 
-    it("converts to Moment from Date", function () {
-      assert(util.convert(new Date(), "Moment") instanceof moment);
-    });
-
-    it("converts to Moment from Moment", function () {
-      assert(util.convert(new moment(), "Moment") instanceof moment);
-    });
-
-    it("throws when converting unknown object to Moment", function () {
-      assert.throws(
-        function () {
-          util.convert({}, "Moment");
-        },
-        TypeError,
-        null,
+    it("converts to ASPDate from String", function ({ expect }) {
+      expect(ASPDateRegex.test(util.convert("1995-01-01", "ASPDate"))).toBe(
+        true,
       );
     });
 
-    it("converts to ISODate from Number", function () {
-      assert(util.convert(1198908717056, "ISODate") instanceof Date);
+    it("converts to ASPDate from Date", function ({ expect }) {
+      expect(ASPDateRegex.test(util.convert(new Date(), "ASPDate"))).toBe(true);
     });
 
-    it("converts to ISODate from String", function () {
-      assert.equal(typeof util.convert("1995-01-01", "ISODate"), "string");
+    it("converts to ASPDate from ASPDate", function ({ expect }) {
+      expect(
+        ASPDateRegex.test(util.convert("/Date(12344444)/", "ASPDate")),
+      ).toBe(true);
     });
 
-    it("converts to ISODate from Date - Throws a deprecation warning", function () {
-      assert.equal(typeof util.convert(new Date(), "ISODate"), "string");
-    });
-
-    it("converts to ISODate from Moment", function () {
-      assert.equal(typeof util.convert(new moment(), "ISODate"), "string");
-    });
-
-    it("throws when converting unknown object to ISODate", function () {
-      assert.throws(
-        function () {
-          util.convert({}, "ISODate");
-        },
-        Error,
-        null,
+    it("converts to ASPDate from Moment", function ({ expect }) {
+      expect(ASPDateRegex.test(util.convert(new moment(), "ASPDate"))).toBe(
+        true,
       );
     });
 
-    it("converts to ASPDate from Number", function () {
-      assert(ASPDateRegex.test(util.convert(1198908717056, "ASPDate")));
+    it("throws when converting unknown object to ASPDate", function ({
+      expect,
+    }) {
+      expect(function () {
+        util.convert({}, "ASPDate");
+      }).toThrow(Error);
     });
 
-    it("converts to ASPDate from String", function () {
-      assert(ASPDateRegex.test(util.convert("1995-01-01", "ASPDate")));
-    });
-
-    it("converts to ASPDate from Date", function () {
-      assert(ASPDateRegex.test(util.convert(new Date(), "ASPDate")));
-    });
-
-    it("converts to ASPDate from ASPDate", function () {
-      assert(ASPDateRegex.test(util.convert("/Date(12344444)/", "ASPDate")));
-    });
-
-    it("converts to ASPDate from Moment", function () {
-      assert(ASPDateRegex.test(util.convert(new moment(), "ASPDate")));
-    });
-
-    it("throws when converting unknown object to ASPDate", function () {
-      assert.throws(
-        function () {
-          util.convert({}, "ASPDate");
-        },
-        Error,
-        null,
-      );
-    });
-
-    it("throws when converting unknown type", function () {
-      assert.throws(
-        function () {
-          util.convert({}, "UnknownType");
-        },
-        Error,
-        null,
-      );
+    it("throws when converting unknown type", function ({ expect }) {
+      expect(function () {
+        util.convert({}, "UnknownType");
+      }).toThrow(Error);
     });
   });
 });
