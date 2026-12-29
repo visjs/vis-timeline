@@ -1,10 +1,10 @@
-import assert from "node:assert";
-
 import ts from "typescript";
+import { describe, it } from "vitest";
 
-describe("Timeline types", () => {
-  it("should accept custom time markers with optional IDs and editability", function () {
-    this.timeout(10000);
+describe("Timeline types", function () {
+  it("should accept custom time markers with optional IDs and editability", function ({
+    expect,
+  }) {
     const program = ts.createProgram(["test/types/Timeline.ts"], {
       module: ts.ModuleKind.NodeNext,
       noEmit: true,
@@ -14,11 +14,10 @@ describe("Timeline types", () => {
     });
     const diagnostics = ts.getPreEmitDiagnostics(program);
 
-    assert.deepStrictEqual(
+    expect(
       diagnostics.map((diagnostic) =>
         ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"),
       ),
-      [],
-    );
-  });
+    ).toStrictEqual([]);
+  }, 10000);
 });

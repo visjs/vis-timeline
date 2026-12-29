@@ -1,13 +1,12 @@
-import assert from "node:assert";
+import { afterEach, beforeEach, describe, it } from "vitest";
 
 import DataAxis from "../lib/timeline/component/DataAxis.js";
-import canvasMockify from "./canvas-mock.js";
 
 const internals = {};
 
-describe("DataAxis", () => {
-  beforeEach(() => {
-    internals.jsdom = canvasMockify("<svg id='svg'></svg>");
+describe("DataAxis", function () {
+  beforeEach(function () {
+    document.body.innerHTML = "<svg id='svg'></svg>";
     internals.svg = internals.container = document.getElementById("svg");
     internals.body = {
       functions: {},
@@ -17,27 +16,27 @@ describe("DataAxis", () => {
     };
   });
 
-  afterEach(() => {
-    internals.jsdom();
+  afterEach(function () {
+    document.body.innerHTML = "";
     internals.svg.remove();
     internals.svg = undefined;
   });
 
-  it("should work", () => {
+  it("should work", function () {
     new DataAxis(internals.body, {}, internals.svg, {});
   });
 
-  describe("screenToValue", () => {
-    it("can called be without an explicit redraw", () => {
+  describe("screenToValue", function () {
+    it("can called be without an explicit redraw", function ({ expect }) {
       const dataAxis = new DataAxis(internals.body, {}, internals.svg, {});
-      assert(isNaN(dataAxis.screenToValue(77)));
+      expect(isNaN(dataAxis.screenToValue(77))).toBe(true);
     });
   });
 
-  describe("convertValue", () => {
-    it("can called be without an explicit redraw", () => {
+  describe("convertValue", function () {
+    it("can called be without an explicit redraw", function ({ expect }) {
       const dataAxis = new DataAxis(internals.body, {}, internals.svg, {});
-      assert(isNaN(dataAxis.convertValue(77)));
+      expect(isNaN(dataAxis.convertValue(77))).toBe(true);
     });
   });
 });
