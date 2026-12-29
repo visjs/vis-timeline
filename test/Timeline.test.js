@@ -1,5 +1,5 @@
 import { DataSet } from "vis-data/esnext";
-import { describe, it } from "vitest";
+import { afterAll, beforeAll, describe, it } from "vitest";
 
 import Graph2d from "../lib/timeline/Graph2d.js";
 import Timeline from "../lib/timeline/Timeline.js";
@@ -153,17 +153,17 @@ describe("Timeline", function () {
     });
   });
 
-  describe("initial draw", () => {
+  describe("initial draw", function () {
     const items = [{ id: 1, start: "2014-01-21", end: "2014-01-25" }];
     let offsetWidth;
     let requestAnimationFrame;
 
-    before(() => {
+    beforeAll(function () {
       // only the first draw counts, not the redraws of the next frame
       requestAnimationFrame = global.requestAnimationFrame;
       global.requestAnimationFrame = () => {};
 
-      // jsdom has no layout and nothing is drawn without a width
+      // happy-dom has no layout and nothing is drawn without a width
       const { prototype } = window.HTMLElement;
       offsetWidth = Object.getOwnPropertyDescriptor(prototype, "offsetWidth");
       Object.defineProperty(prototype, "offsetWidth", {
@@ -174,7 +174,7 @@ describe("Timeline", function () {
       });
     });
 
-    after(() => {
+    afterAll(function () {
       global.requestAnimationFrame = requestAnimationFrame;
 
       const { prototype } = window.HTMLElement;
@@ -196,46 +196,57 @@ describe("Timeline", function () {
         options: { start: midnight - 3 * day, end: midnight + 3 * day },
       },
     ].forEach(({ name, options }) => {
-      it(`should show the timeline right away with ${name}`, () => {
+      it(`should show the timeline right away with ${name}`, function ({
+        expect,
+      }) {
         const { dom } = new Timeline(document.createElement("div"), items, {
           autoResize: false,
           ...options,
         });
 
-        assert.equal(dom.root.style.visibility, "visible");
-        assert.equal(dom.loadingScreen.parentNode, null);
+        expect(dom.root.style.visibility).toBe("visible");
+        expect(dom.loadingScreen.parentNode).toBeNull();
       });
     });
 
-    it("should show a Graph2d right away with start and end", () => {
+    it("should show a Graph2d right away with start and end", function ({
+      expect,
+    }) {
       const { dom } = new Graph2d(
         document.createElement("div"),
         [{ x: "2014-01-21", y: 10 }],
         { autoResize: false, start: "2014-01-18", end: "2014-01-30" },
       );
 
-      assert.equal(dom.root.style.visibility, "visible");
-      assert.equal(dom.loadingScreen.parentNode, null);
+      expect(dom.root.style.visibility).toBe("visible");
+      expect(dom.loadingScreen.parentNode).toBeNull();
     });
 
-    it("should not call onInitialDrawComplete after destroy", (done) => {
+    it("should not call onInitialDrawComplete after destroy", async function ({
+      expect,
+    }) {
+      let called = false;
       const timeline = new Timeline(document.createElement("div"), items, {
         autoResize: false,
         start: "2014-01-18",
-        onInitialDrawComplete: () => done(new Error("called")),
+        onInitialDrawComplete: () => {
+          called = true;
+        },
       });
       timeline.destroy();
-      setTimeout(done, 5);
+      await sleep(5);
+
+      expect(called).toBe(false);
     });
 
-    it("should place the items for the fitted window", () => {
+    it("should place the items for the fitted window", function ({ expect }) {
       const timeline = new Timeline(document.createElement("div"), null, {
         autoResize: false,
       });
       timeline.setItems(items);
 
       const [item] = Object.values(timeline.itemSet.items);
-      assert.equal(item.left, timeline._toScreen(item.data.start));
+      expect(item.left).toBe(timeline._toScreen(item.data.start));
     });
   });
 });
