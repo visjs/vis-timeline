@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-28T18:05:11.401Z
+ * @date    2026-12-30T02:56:12.160Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -21141,6 +21141,7 @@ function fillIfDefined(a, b) {
  * @param target - The target object to copy to.
  * @param source - The source object from which to copy properties.
  * @returns The target object.
+ * @deprecated Use Object.assign directly. This alias will be removed in a future release.
  */
 const extend = _Object$assign;
 /**
@@ -21354,6 +21355,7 @@ function getType(object) {
  * @param arr - First part.
  * @param newValue - The value to be aadded into the array.
  * @returns A new array with all items from arr and newValue (which is last).
+ * @deprecated Use [...arr, newValue] directly. This alias will be removed in a future release.
  */
 function copyAndExtendArray(arr, newValue) {
   return [...arr, newValue];
@@ -21362,6 +21364,7 @@ function copyAndExtendArray(arr, newValue) {
  * Used to extend an array and copy it. This is used to propagate paths recursively.
  * @param arr - The array to be copied.
  * @returns Shallow copy of arr.
+ * @deprecated Use arr.slice() directly. This alias will be removed in a future release.
  */
 function copyArray(arr) {
   return _sliceInstanceProperty(arr).call(arr);
@@ -21443,6 +21446,7 @@ function forEach(object, callback) {
  * Convert an object into an array: all objects properties are put into the array. The resulting array is unordered.
  * @param o - Object that contains the properties and methods.
  * @returns An array of unordered values.
+ * @deprecated Use Object.values directly. This alias will be removed in a future release.
  */
 const toArray = _Object$values;
 /**
@@ -23658,7 +23662,7 @@ let Configurator$1 = class Configurator {
       if (Object.prototype.hasOwnProperty.call(obj, subObj)) {
         show = true;
         const item = obj[subObj];
-        const newPath = copyAndExtendArray(path, subObj);
+        const newPath = [...path, subObj];
         if (typeof filter === "function") {
           show = filter(subObj, path);
 
@@ -23685,7 +23689,7 @@ let Configurator$1 = class Configurator {
             if (!this.hideOption(path, subObj, this.moduleOptions)) {
               // initially collapse options with an disabled enabled option.
               if (item.enabled !== undefined) {
-                const enabledPath = copyAndExtendArray(newPath, "enabled");
+                const enabledPath = [...newPath, "enabled"];
                 const enabledValue = this._getValue(enabledPath);
                 if (enabledValue === true) {
                   const label = this._makeLabel(subObj, newPath, true);
@@ -24036,7 +24040,7 @@ let Validator$1 = class Validator {
         log('Invalid option detected in "' + option + '".' + " Allowed values are:" + Validator.print(refOptionType) + ' not "' + options[option] + '". ');
         errorFound = true;
       } else if (optionType === "object" && referenceOption !== "__any__") {
-        path = copyAndExtendArray(path, option);
+        path = [...path, option];
         Validator.parse(options[option], referenceOptions[referenceOption], path);
       }
     } else if (refOptionObj["any"] === undefined) {
@@ -24137,7 +24141,7 @@ let Validator$1 = class Validator {
     for (const op in options) {
       let distance;
       if (options[op].__type__ !== undefined && recursive === true) {
-        const result = Validator.findInOptions(option, options[op], copyAndExtendArray(path, op));
+        const result = Validator.findInOptions(option, options[op], [...path, op]);
         if (min > result.distance) {
           closestMatch = result.closestMatch;
           closestMatchPath = result.path;
@@ -24152,7 +24156,7 @@ let Validator$1 = class Validator {
         distance = Validator.levenshteinDistance(option, op);
         if (min > distance) {
           closestMatch = op;
-          closestMatchPath = copyArray(path);
+          closestMatchPath = _sliceInstanceProperty(path).call(path);
           min = distance;
         }
       }
