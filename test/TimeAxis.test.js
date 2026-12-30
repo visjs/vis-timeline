@@ -1,5 +1,5 @@
-import { describe, it } from "vitest";
 import { Validator } from "vis-util/esnext";
+import { describe, it } from "vitest";
 
 import moment from "../lib/module/moment.js";
 import TimeAxis from "../lib/timeline/component/TimeAxis.js";
