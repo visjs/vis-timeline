@@ -306,6 +306,28 @@ describe("Timeline ItemSet", function () {
       expect(itemset.dom.foreground.textContent).toBe("C, B");
     });
 
+    it("should keep clustering when other options are set", function ({
+      expect,
+    }) {
+      const { itemset } = createClusteredItemSet(expect);
+
+      itemset.setOptions({ selectable: false });
+      itemset.redraw();
+      expect(itemset.clusters.length).toBe(1);
+      expect(itemset.dom.foreground.textContent).toBe("A, B");
+    });
+
+    it("should stop clustering when cluster is set to false", function ({
+      expect,
+    }) {
+      const { itemset } = createClusteredItemSet(expect);
+
+      itemset.setOptions({ cluster: false });
+      itemset.redraw();
+      expect(itemset.clusters.length).toBe(0);
+      expect(itemset.dom.foreground.textContent).toBe("AB");
+    });
+
     it("should not redraw the cluster without an update", function ({
       expect,
     }) {
