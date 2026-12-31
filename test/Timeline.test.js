@@ -67,6 +67,42 @@ describe("Timeline", function () {
     });
   });
 
+  it("should give templates the new selection when items are redrawn", function ({
+    expect,
+  }) {
+    const rendered = [];
+    const timeline = new Timeline(
+      document.createElement("div"),
+      [
+        { id: 1, content: "Item 1", start: "2024-01-02" },
+        { id: 2, content: "Item 2", start: "2024-01-03" },
+      ],
+      {
+        start: "2024-01-01",
+        end: "2024-01-05",
+        template(item) {
+          rendered.push([item.id, timeline?.getSelection()]);
+          return item.content;
+        },
+      },
+    );
+    // there is no layout in tests, so the timeline doesn't show items by itself
+    timeline.itemSet.getItemById(1).show();
+    timeline.itemSet.getItemById(2).show();
+    timeline.setSelection(1);
+
+    rendered.length = 0;
+    timeline.setSelection(2);
+    expect(rendered).toStrictEqual([
+      [1, [2]],
+      [2, [2]],
+    ]);
+
+    rendered.length = 0;
+    timeline.setSelection([]);
+    expect(rendered).toStrictEqual([[2, []]]);
+  });
+
   describe("xss option", function () {
     const content = '<a href="#" onclick="alert(1)">link</a>';
 
