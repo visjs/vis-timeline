@@ -1306,7 +1306,10 @@ function (option, path) {
           <td><span parent="timeAxis" class="right-caret"></span> timeAxis</td>
           <td>Object</td>
           <td><code>Object</code></td>
-          <td>Specify a fixed scale and step size for the time axis.</td>
+          <td>
+            Specify a fixed scale, step size, or custom CSS classes for the time
+            axis.
+          </td>
         </tr>
         <tr parent="timeAxis" class="hidden">
           <td class="indent">timeAxis.scale</td>
@@ -1332,6 +1335,28 @@ var options = {
             Set a fixed step size for the time axis. Only applicable when used
             together with <code>timeAxis.scale</code>. Choose for example 1, 2,
             5, or 10.
+          </td>
+        </tr>
+        <tr parent="timeAxis" class="hidden">
+          <td class="indent">timeAxis.className</td>
+          <td>Function</td>
+          <td>none</td>
+          <td>
+            Apply custom CSS class name(s) to the time axis labels and grid
+            lines based on date, scale, and step. The callback receives
+            <code>(date, scale, step)</code> where <code>date</code> is a
+            <code>Date</code>, and returns space-separated class names (or an
+            empty string / <code>null</code> / <code>undefined</code>). Example
+            usage:
+            <pre class="prettyprint lang-js options">
+var cutoff = new Date('2025-07-15');
+var options = {
+  timeAxis: {
+    className: function (date, scale, step) {
+      return date >= cutoff ? 'future-period' : '';
+    }
+  }
+}</pre>
           </td>
         </tr>
 

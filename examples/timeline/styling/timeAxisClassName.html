@@ -1,0 +1,77 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Timeline | styling | Time axis className</title>
+
+    <script src="../../../standalone/umd/vis-timeline-graph2d.min.js"></script>
+    <link
+      href="../../../styles/vis-timeline-graph2d.min.css"
+      rel="stylesheet"
+      type="text/css"
+    />
+
+    <style type="text/css">
+      body,
+      html {
+        font-family: sans-serif;
+      }
+
+      /* highlight time axis header labels starting from the cutoff date */
+      .vis-time-axis .vis-text.vis-minor.period-after {
+        background: #ffe0b2;
+        color: #bf360c;
+        font-weight: bold;
+      }
+      .vis-time-axis .vis-text.vis-major.period-after {
+        color: #bf360c;
+      }
+      .vis-time-axis .vis-grid.period-after {
+        background: #fff8e1;
+      }
+    </style>
+  </head>
+  <body>
+    <p>
+      Use <code>timeAxis.className</code> to apply custom CSS classes to time
+      axis header labels and grid lines based on date, scale, and step. In this
+      example, dates starting from <strong>2025-07-15</strong> are highlighted.
+    </p>
+    <div id="visualization"></div>
+
+    <script type="text/javascript">
+      var container = document.getElementById("visualization");
+
+      var items = new vis.DataSet([
+        {
+          id: 1,
+          content: "Phase 1",
+          start: "2025-07-11",
+          end: "2025-07-14",
+        },
+        {
+          id: 2,
+          content: "Phase 2",
+          start: "2025-07-15",
+          end: "2025-07-19",
+        },
+      ]);
+
+      var cutoff = new Date(2025, 6, 15);
+
+      var options = {
+        orientation: { axis: "top" },
+        start: "2025-07-10",
+        end: "2025-07-21",
+        timeAxis: {
+          scale: "day",
+          step: 1,
+          className: function (date) {
+            return date >= cutoff ? "period-after" : "";
+          },
+        },
+      };
+
+      var timeline = new vis.Timeline(container, items, options);
+    </script>
+  </body>
+</html>
