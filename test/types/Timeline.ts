@@ -9,6 +9,7 @@ timeline.addCustomTime(new Date(), "marker");
 timeline.setCustomTimeMarker("Named marker", "marker");
 timeline.setCustomTimeMarker("Editable marker", "marker", true);
 timeline.addCustomTime(new Date(), 0);
+timeline.addCustomTime(new Date(), "fixed", { editable: false });
 timeline.setCustomTimeMarker("Numeric marker", 0);
 timeline.setCustomTimeMarker("Read-only marker", 0, false) satisfies void;
 

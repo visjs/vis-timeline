@@ -402,6 +402,11 @@ export interface TimelineOptions {
  */
 export type TimelineAnimationType = boolean | AnimationOptions;
 
+export interface CustomTimeOptions {
+  /** Whether the user can drag the bar. Default is true. */
+  editable?: boolean;
+}
+
 export interface TimelineAnimationOptions {
   animation?: Partial<TimelineAnimationType>;
   zoom?: boolean;
@@ -583,7 +588,11 @@ export class Graph2d {
     options?: Graph2dOptions,
   );
 
-  public addCustomTime(time: DateType, id?: IdType): IdType;
+  public addCustomTime(
+    time: DateType,
+    id?: IdType,
+    options?: CustomTimeOptions,
+  ): IdType;
   public destroy(): void;
   public fit(options?: TimelineAnimationOptions): void;
   public focus(
@@ -654,9 +663,14 @@ export class Timeline {
    * Parameter time can be a Date, Number, or String, and is new Date() by default.
    * Parameter id can be Number or String and is undefined by default.
    * The id is added as CSS class name of the custom time bar, allowing to style multiple time bars differently.
+   * Parameter options can turn off dragging for this bar with `{ editable: false }`.
    * The method returns id of the created bar.
    */
-  public addCustomTime(time: DateType, id?: IdType): IdType;
+  public addCustomTime(
+    time: DateType,
+    id?: IdType,
+    options?: CustomTimeOptions,
+  ): IdType;
 
   /**
    * Destroy the Timeline. The timeline is removed from memory. all DOM elements and event listeners are cleaned up.
