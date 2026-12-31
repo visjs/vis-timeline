@@ -75,10 +75,9 @@ describe("Timeline", function () {
       { name: "pinch blocks dragging", event: "panend", blockDrag: true },
     ];
 
-    for (const scenario of cases) {
-      it(`should release the range after ${scenario.name}`, async function ({
-        expect,
-      }) {
+    it.for(cases)(
+      "should release the range after $name",
+      async function (scenario, { expect }) {
         const timeline = new Timeline(document.createElement("div"), []);
         const range = timeline.range;
         try {
@@ -121,8 +120,8 @@ describe("Timeline", function () {
         } finally {
           timeline.destroy();
         }
-      });
-    }
+      },
+    );
 
     it("should release an interrupted range drag when clickToUse deactivates", async function ({
       expect,
