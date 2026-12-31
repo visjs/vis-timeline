@@ -1,5 +1,5 @@
 import { DataSet } from "vis-data/esnext";
-import { describe, it } from "vitest";
+import { afterEach, beforeEach, describe, it } from "vitest";
 
 import Timeline from "../lib/timeline/Timeline.js";
 
@@ -112,6 +112,103 @@ describe("Timeline", function () {
       );
       expect(render(disabled)).toEqual(expectAll(content));
     });
+  });
+
+  describe("vertical scrollbar gestures", () => {
+    let timeline;
+
+    beforeEach(() => {
+      timeline = new Timeline(document.createElement("div"), [], {
+        verticalScroll: true,
+        groupEditable: { order: true },
+      });
+    });
+
+    afterEach(() => timeline.destroy());
+
+    function press(target, clientX, type = "pointerdown") {
+      // Hammer listens on the group panel and the timeline root.
+      const received = [];
+      const { leftContainer, rightContainer, root } = timeline.dom;
+      const panels = [leftContainer, rightContainer, root];
+      const record = (event) => received.push(event.currentTarget);
+      for (const panel of panels) panel.addEventListener(type, record);
+      const event = new window.MouseEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        clientX,
+      });
+      target.dispatchEvent(event);
+      for (const panel of panels) panel.removeEventListener(type, record);
+      return { received, defaultPrevented: event.defaultPrevented };
+    }
+
+    it("leaves the native scrollbar to the browser, including overlays", ({
+      expect,
+    }) => {
+      const { leftContainer, rightContainer } = timeline.dom;
+      for (const panel of [leftContainer, rightContainer]) {
+        // Overlay scrollbars occupy no layout width in Firefox.
+        Object.defineProperties(panel, {
+          offsetWidth: { value: 100 },
+          clientWidth: { value: 100 },
+          clientHeight: { value: 100 },
+          scrollHeight: { value: 400 },
+        });
+        for (const type of ["pointerdown", "mousedown"]) {
+          expect(press(panel, 5, type)).toEqual({
+            received: [],
+            defaultPrevented: false,
+          });
+        }
+      }
+    });
+
+    it("keeps the labels and panels without scrolling draggable", ({
+      expect,
+    }) => {
+      const { root, left, leftContainer, rightContainer } = timeline.dom;
+      Object.defineProperty(leftContainer, "scrollHeight", { value: 400 });
+      expect(press(left, 5).received).toEqual([leftContainer, root]);
+      expect(press(rightContainer, 5).received).toEqual([rightContainer, root]);
+      timeline.setOptions({ verticalScroll: false });
+      expect(press(leftContainer, 5).received).toEqual([leftContainer, root]);
+    });
+
+    it.for([
+      ["scroll", {}, false, false],
+      ["zoom when preferred", { preferZoom: true }, false, true],
+      ["scroll without the zoom key", { zoomKey: "ctrlKey" }, false, false],
+      ["zoom with the zoom key", { zoomKey: "ctrlKey" }, true, true],
+      [
+        "zoom without vertical scrolling",
+        { verticalScroll: false },
+        false,
+        true,
+      ],
+    ])(
+      "should only %s on wheel input",
+      ([, options, ctrlKey, zooms], { expect }) => {
+        timeline.setOptions(options);
+        // Supply the viewport and content dimensions missing in the test DOM.
+        const { centerContainer, center, border } = timeline.props;
+        center.width = 600;
+        center.height = 500;
+        centerContainer.height = 200;
+        border.top = border.bottom = 0;
+        timeline.options.orientation.item = "top";
+        const { start, end } = timeline.range;
+        // happy-dom's WheelEvent lacks the pointer position and modifier keys.
+        const event = new MouseEvent("wheel", { ctrlKey, cancelable: true });
+        Object.defineProperty(event, "deltaY", { value: 30 });
+        timeline.dom.centerContainer.dispatchEvent(event);
+        expect(timeline.range.end - timeline.range.start !== end - start).toBe(
+          zooms,
+        );
+        expect(timeline.props.scrollTop).toBe(zooms ? 0 : -30);
+        expect(event.defaultPrevented).toBe(true);
+      },
+    );
   });
 
   describe("addCustomTime", function () {
