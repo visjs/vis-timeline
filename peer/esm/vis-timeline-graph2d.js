@@ -5,7 +5,7 @@
  * Create a fully customizable, interactive timeline with items and ranges.
  *
  * @version 0.0.0-no-version
- * @date    2026-12-30T16:07:32.274Z
+ * @date    2026-12-31T16:33:56.497Z
  *
  * @copyright (c) 2011-2017 Almende B.V, http://almende.com
  * @copyright (c) 2017-2019 visjs contributors, https://github.com/visjs
@@ -31879,7 +31879,7 @@ class Core {
       direction: modifiedHammer.DIRECTION_ALL
     });
     this.timelineListeners = {};
-    const events = ["tap", "doubletap", "press", "pinch", "pan", "panstart", "panmove", "panend"
+    const events = ["tap", "doubletap", "press", "pinch", "pan", "panstart", "panmove", "panend", "pancancel"
     // TODO: cleanup
     //'touch', 'pinch',
     //'tap', 'doubletap', 'hold',
@@ -32221,6 +32221,9 @@ class Core {
         if (options.clickToUse) {
           if (!this.activator) {
             this.activator = new Activator(this.dom.root);
+            this.activator.on("deactivate", () => {
+              this.emit("_cancelRangeDrag");
+            });
           }
         } else {
           if (this.activator) {
@@ -33750,7 +33753,7 @@ class Range extends Component {
    * @extends Component
    */
   constructor(body, options) {
-    var _context, _context2, _context3, _context4, _context5, _context6, _context7;
+    var _context, _context2, _context3, _context4, _context5, _context6, _context7, _context8, _context9;
     super();
     const now = moment$2().hours(0).minutes(0).seconds(0).milliseconds(0);
     const start = now.clone().add(-3, "days").valueOf();
@@ -33801,16 +33804,18 @@ class Range extends Component {
     this.body.emitter.on("panstart", _bindInstanceProperty(_context = this._onDragStart).call(_context, this));
     this.body.emitter.on("panmove", _bindInstanceProperty(_context2 = this._onDrag).call(_context2, this));
     this.body.emitter.on("panend", _bindInstanceProperty(_context3 = this._onDragEnd).call(_context3, this));
+    this.body.emitter.on("pancancel", _bindInstanceProperty(_context4 = this._onDragEnd).call(_context4, this));
+    this.body.emitter.on("_cancelRangeDrag", _bindInstanceProperty(_context5 = this._releaseDrag).call(_context5, this));
 
     // mouse wheel for zooming
-    this.body.emitter.on("mousewheel", _bindInstanceProperty(_context4 = this._onMouseWheel).call(_context4, this));
+    this.body.emitter.on("mousewheel", _bindInstanceProperty(_context6 = this._onMouseWheel).call(_context6, this));
 
     // pinch to zoom
-    this.body.emitter.on("touch", _bindInstanceProperty(_context5 = this._onTouch).call(_context5, this));
-    this.body.emitter.on("pinch", _bindInstanceProperty(_context6 = this._onPinch).call(_context6, this));
+    this.body.emitter.on("touch", _bindInstanceProperty(_context7 = this._onTouch).call(_context7, this));
+    this.body.emitter.on("pinch", _bindInstanceProperty(_context8 = this._onPinch).call(_context8, this));
 
     // on click of rolling mode button
-    this.body.dom.rollingModeBtn.addEventListener("click", _bindInstanceProperty(_context7 = this.startRolling).call(_context7, this));
+    this.body.dom.rollingModeBtn.addEventListener("click", _bindInstanceProperty(_context9 = this.startRolling).call(_context9, this));
     this.setOptions(options);
   }
 
@@ -34269,12 +34274,28 @@ class Range extends Component {
   }
 
   /**
+   * Release an active range drag without emitting a rangechanged event.
+   * @returns {boolean} Whether a drag was released
+   * @private
+   */
+  _releaseDrag() {
+    if (!this.props.touch.dragging) return false;
+
+    // Release the active drag even if it is no longer allowed.
+    this.props.touch.dragging = false;
+    if (this.body.dom.root) {
+      this.body.dom.root.style.cursor = "auto";
+    }
+    return true;
+  }
+
+  /**
    * Stop dragging operation
    * @param {event} event
    * @private
    */
   _onDragEnd(event) {
-    if (!this.props.touch.dragging) return;
+    if (!this._releaseDrag()) return;
 
     // only allow dragging when configured as movable
     if (!this.options.moveable) return;
@@ -34283,10 +34304,6 @@ class Range extends Component {
     // refuse to drag when we where pinching to prevent the timeline make a jump
     // when releasing the fingers in opposite order from the touch screen
     if (!this.props.touch.allowDragging) return;
-    this.props.touch.dragging = false;
-    if (this.body.dom.root) {
-      this.body.dom.root.style.cursor = "auto";
-    }
 
     // fire a rangechanged event
     this.body.emitter.emit("rangechanged", {
