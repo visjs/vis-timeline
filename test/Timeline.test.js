@@ -68,6 +68,60 @@ describe("Timeline", function () {
   });
 
   describe("range drag termination", function () {
+    for (const exit of ["pointerout", "pointerleave"]) {
+      it(`should accept a new drag when a pen leaves via ${exit}`, function ({
+        expect,
+      }) {
+        const container = document.body.appendChild(
+          document.createElement("div"),
+        );
+        const timeline = new Timeline(container, []);
+        const target = timeline.dom.centerContainer;
+        const range = timeline.range;
+        range.body.util.toTime = () => new Date(range.start);
+        const pointer = (type, pointerId, clientX, options = {}) => {
+          const element =
+            type === "pointerleave" ? document.documentElement : target;
+          element.dispatchEvent(
+            new PointerEvent(type, {
+              bubbles: type !== "pointerleave",
+              pointerType: "pen",
+              pointerId,
+              clientX,
+              buttons: type === "pointerup" ? 0 : 1,
+              ...options,
+            }),
+          );
+        };
+
+        try {
+          const cancelled = [];
+          timeline.on("pancancel", (event) => cancelled.push(event));
+          pointer("pointerdown", 1, 10);
+          pointer("pointermove", 1, 50);
+          expect(range.props.touch.dragging).toBe(true);
+
+          pointer("pointerout", 1, 50, { relatedTarget: timeline.dom.root });
+          pointer("pointerout", 2, 50);
+          expect(range.props.touch.dragging).toBe(true);
+
+          pointer(exit, 1, 50);
+          expect(range.props.touch.dragging).toBe(false);
+          pointer("pointerleave", 1, 50);
+          expect(cancelled).toHaveLength(1);
+
+          pointer("pointerdown", 3, 80);
+          pointer("pointermove", 3, 30);
+          expect(range.props.touch.dragging).toBe(true);
+          pointer("pointerup", 3, 30);
+          expect(range.props.touch.dragging).toBe(false);
+        } finally {
+          timeline.destroy();
+          container.remove();
+        }
+      });
+    }
+
     const cases = [
       { name: "pan end", event: "panend", finalEvent: true },
       { name: "pan cancellation", event: "pancancel", finalEvent: true },
