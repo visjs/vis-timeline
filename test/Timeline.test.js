@@ -1,6 +1,7 @@
 import { DataSet } from "vis-data/esnext";
-import { describe, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, it, vi } from "vitest";
 
+import Graph2d from "../lib/timeline/Graph2d.js";
 import Timeline from "../lib/timeline/Timeline.js";
 
 function sleep(ms) {
@@ -302,6 +303,103 @@ describe("Timeline", function () {
       expect(timeline.getCustomTime("bar")).toEqual(time);
       timeline.removeCustomTime("bar");
       expect(timeline.customTimes.length).toBe(0);
+    });
+  });
+
+  describe("initial draw", function () {
+    const items = [{ id: 1, start: "2014-01-21", end: "2014-01-25" }];
+    let offsetWidth;
+    let requestAnimationFrame;
+
+    beforeAll(function () {
+      // only the first draw counts, not the redraws of the next frame
+      requestAnimationFrame = global.requestAnimationFrame;
+      global.requestAnimationFrame = () => {};
+
+      // happy-dom has no layout and nothing is drawn without a width
+      const { prototype } = window.HTMLElement;
+      offsetWidth = Object.getOwnPropertyDescriptor(prototype, "offsetWidth");
+      Object.defineProperty(prototype, "offsetWidth", {
+        configurable: true,
+        get() {
+          return this.classList.contains("vis-timeline") ? 1000 : 0;
+        },
+      });
+    });
+
+    afterAll(function () {
+      global.requestAnimationFrame = requestAnimationFrame;
+
+      const { prototype } = window.HTMLElement;
+      Object.defineProperty(prototype, "offsetWidth", offsetWidth);
+    });
+
+    const midnight = new Date().setHours(0, 0, 0, 0);
+    const day = 24 * 60 * 60 * 1000;
+    [
+      { name: "no start and end", options: {} },
+      {
+        name: "start and end",
+        options: { start: "2014-01-18", end: "2014-01-30" },
+      },
+      { name: "only start", options: { start: "2014-01-18" } },
+      { name: "only end", options: { end: "2014-01-30" } },
+      {
+        name: "start and end equal to the default window",
+        options: { start: midnight - 3 * day, end: midnight + 3 * day },
+      },
+    ].forEach(({ name, options }) => {
+      it(`should show the timeline right away with ${name}`, function ({
+        expect,
+      }) {
+        const { dom } = new Timeline(document.createElement("div"), items, {
+          autoResize: false,
+          ...options,
+        });
+
+        expect(dom.root.style.visibility).toBe("visible");
+        expect(dom.loadingScreen.parentNode).toBeNull();
+      });
+    });
+
+    it("should show a Graph2d right away with start and end", function ({
+      expect,
+    }) {
+      const { dom } = new Graph2d(
+        document.createElement("div"),
+        [{ x: "2014-01-21", y: 10 }],
+        { autoResize: false, start: "2014-01-18", end: "2014-01-30" },
+      );
+
+      expect(dom.root.style.visibility).toBe("visible");
+      expect(dom.loadingScreen.parentNode).toBeNull();
+    });
+
+    it("should not call onInitialDrawComplete after destroy", async function ({
+      expect,
+    }) {
+      let called = false;
+      const timeline = new Timeline(document.createElement("div"), items, {
+        autoResize: false,
+        start: "2014-01-18",
+        onInitialDrawComplete: () => {
+          called = true;
+        },
+      });
+      timeline.destroy();
+      await sleep(5);
+
+      expect(called).toBe(false);
+    });
+
+    it("should place the items for the fitted window", function ({ expect }) {
+      const timeline = new Timeline(document.createElement("div"), null, {
+        autoResize: false,
+      });
+      timeline.setItems(items);
+
+      const [item] = Object.values(timeline.itemSet.items);
+      expect(item.left).toBe(timeline._toScreen(item.data.start));
     });
   });
 });
