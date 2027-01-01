@@ -16,13 +16,18 @@
   </head>
 
   <body>
+    <p>
+      <a href="stressPerformance.html">Mixed items in 20 groups</a> |
+      <a href="?dense">2,000 overlapping ranges in one group</a>
+    </p>
     <div id="visualization"></div>
   </body>
 
   <script>
     var now = moment();
-    var groupCount = 20;
-    var itemCount = 400;
+    var dense = new URLSearchParams(location.search).has("dense");
+    var groupCount = dense ? 1 : 20;
+    var itemCount = dense ? 2000 : 400;
 
     // create a data set with groups
     var groups = new vis.DataSet();
@@ -37,12 +42,14 @@
     // create a dataset with items
     var items = new vis.DataSet();
     for (var i = 0; i < itemCount; i++) {
-      var start = now.clone().add(Math.random() * 180, "days");
-      var end = start.clone().add(Math.random() * 30, "days");
+      var start = dense
+        ? now.clone().add(i, "minutes")
+        : now.clone().add(Math.random() * 180, "days");
+      var end = start.clone().add(dense ? 2 : Math.random() * 30, "days");
       var group = Math.floor(Math.random() * groupCount);
       items.add({
         id: i,
-        type: types[Math.floor(Math.random() * types.length)],
+        type: dense ? "range" : types[Math.floor(Math.random() * types.length)],
         group: group,
         content: "" + i,
         start: start,
@@ -52,7 +59,7 @@
 
     // create visualization
     var container = document.getElementById("visualization");
-    var options = {};
+    var options = dense ? { height: "400px", verticalScroll: true } : {};
 
     var timeline = new vis.Timeline(container, items, groups, options);
   </script>
