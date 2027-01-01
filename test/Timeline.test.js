@@ -1,5 +1,5 @@
 import { DataSet } from "vis-data/esnext";
-import { afterAll, beforeAll, describe, it } from "vitest";
+import { afterAll, beforeAll, describe, it, vi } from "vitest";
 
 import Graph2d from "../lib/timeline/Graph2d.js";
 import Timeline from "../lib/timeline/Timeline.js";
@@ -65,6 +65,159 @@ describe("Timeline", function () {
     expect(timeline.getWindow()).toEqual({
       start: new Date(2020, 0, 8),
       end: new Date(2020, 0, 12),
+    });
+  });
+
+  it("should ignore a scroll event that arrives after destroy", function ({
+    expect,
+  }) {
+    const timeline = new Timeline(document.createElement("div"), [], {
+      verticalScroll: true,
+    });
+    const { leftContainer, rightContainer } = timeline.dom;
+    timeline.destroy();
+
+    expect(() => {
+      leftContainer.dispatchEvent(new window.Event("scroll"));
+      rightContainer.dispatchEvent(new window.Event("scroll"));
+    }).not.toThrow();
+  });
+
+  it("should remove its DOM event listeners on destroy", function ({ expect }) {
+    const divPrototype = Object.getPrototypeOf(document.createElement("div"));
+    const add = vi.spyOn(divPrototype, "addEventListener");
+    const timeline = new Timeline(document.createElement("div"), [], {});
+    timeline.addCustomTime(new Date(), "bar");
+    timeline.setCustomTimeMarker("title", "bar", true);
+    const calls = add.mock.calls.slice();
+    add.mockRestore();
+
+    // Hammer removes its own pointer listeners.
+    const signals = calls
+      .filter(([, listener]) => listener.name.startsWith("bound "))
+      .map(([, , options]) => options?.signal);
+    expect(signals.length).toBeGreaterThan(0);
+    expect(signals.every((signal) => signal?.aborted === false)).toBe(true);
+
+    timeline.destroy();
+    expect(signals.every((signal) => signal.aborted)).toBe(true);
+  });
+
+  describe("range drag termination", function () {
+    const cases = [
+      { name: "pan end", event: "panend", finalEvent: true },
+      { name: "pan cancellation", event: "pancancel", finalEvent: true },
+      { name: "move disabled during drag", event: "panend", disableMove: true },
+      { name: "pinch blocks dragging", event: "panend", blockDrag: true },
+    ];
+
+    it.for(cases)(
+      "should release the range after $name",
+      async function (scenario, { expect }) {
+        const timeline = new Timeline(document.createElement("div"), []);
+        const range = timeline.range;
+        try {
+          range.props.touch.allowDragging = true;
+          range.body.util.toTime = () => new Date(range.start);
+          timeline.timelineListeners.panstart({
+            type: "panstart",
+            target: timeline.dom.centerContainer,
+            center: { x: 0, y: 0 },
+          });
+          expect(range.props.touch.dragging).toBe(true);
+          expect(timeline.dom.root.style.cursor).toBe("move");
+
+          const events = [];
+          timeline.on("rangechanged", (event) => events.push(event));
+          if (scenario.disableMove) timeline.setOptions({ moveable: false });
+          if (scenario.blockDrag) range.props.touch.allowDragging = false;
+          timeline.timelineListeners[scenario.event]?.({
+            type: scenario.event,
+            target: timeline.dom.centerContainer,
+          });
+
+          expect(range.props.touch.dragging).toBe(false);
+          expect(timeline.dom.root.style.cursor).toBe("auto");
+          expect(events.length).toBe(scenario.finalEvent ? 1 : 0);
+          if (scenario.finalEvent)
+            expect(events[0].event.type).toBe(scenario.event);
+
+          const start = new Date(2020, 0, 1);
+          const end = new Date(2020, 0, 8);
+          await new Promise((resolve) => {
+            timeline.setWindow(
+              start,
+              end,
+              { animation: { duration: 10 } },
+              resolve,
+            );
+          });
+          expect(timeline.getWindow()).toEqual({ start, end });
+        } finally {
+          timeline.destroy();
+        }
+      },
+    );
+
+    it("should release an interrupted range drag when clickToUse deactivates", async function ({
+      expect,
+    }) {
+      const timeline = new Timeline(document.createElement("div"), [], {
+        clickToUse: true,
+      });
+      const range = timeline.range;
+      try {
+        timeline.activator.activate();
+        range.props.touch.allowDragging = true;
+        range.body.util.toTime = () => new Date(range.start);
+        timeline.timelineListeners.panstart({
+          type: "panstart",
+          target: timeline.dom.centerContainer,
+          center: { x: 0, y: 0 },
+        });
+        expect(range.props.touch.dragging).toBe(true);
+        expect(timeline.dom.root.style.cursor).toBe("move");
+
+        const events = [];
+        timeline.on("rangechanged", (event) => events.push(event));
+        timeline.activator.deactivate();
+        expect(timeline.isActive()).toBe(false);
+
+        timeline.timelineListeners.panend({
+          type: "panend",
+          target: timeline.dom.centerContainer,
+        });
+        expect(range.props.touch.dragging).toBe(false);
+        expect(timeline.dom.root.style.cursor).toBe("auto");
+        expect(events.length).toBe(0);
+
+        timeline.activator.activate();
+        const before = timeline.getWindow();
+        await new Promise((resolve) => {
+          timeline.zoomIn(0.5, { animation: { duration: 10 } }, resolve);
+        });
+        const after = timeline.getWindow();
+        expect(after.end - after.start).toBeLessThan(before.end - before.start);
+      } finally {
+        timeline.destroy();
+      }
+    });
+
+    it("should not change the cursor when clickToUse deactivates without a range drag", function ({
+      expect,
+    }) {
+      const timeline = new Timeline(document.createElement("div"), [], {
+        clickToUse: true,
+      });
+      try {
+        timeline.activator.activate();
+        timeline.dom.root.style.cursor = "crosshair";
+        timeline.activator.deactivate();
+        expect(timeline.dom.root.style.cursor).toBe("crosshair");
+        expect(timeline.range.props.touch.dragging).toBeFalsy();
+      } finally {
+        timeline.destroy();
+      }
     });
   });
 
