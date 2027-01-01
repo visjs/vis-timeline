@@ -1,5 +1,5 @@
 import { DataSet } from "vis-data/esnext";
-import { describe, it } from "vitest";
+import { describe, it, vi } from "vitest";
 
 import Timeline from "../lib/timeline/Timeline.js";
 
@@ -65,6 +65,41 @@ describe("Timeline", function () {
       start: new Date(2020, 0, 8),
       end: new Date(2020, 0, 12),
     });
+  });
+
+  it("should ignore a scroll event that arrives after destroy", function ({
+    expect,
+  }) {
+    const timeline = new Timeline(document.createElement("div"), [], {
+      verticalScroll: true,
+    });
+    const { leftContainer, rightContainer } = timeline.dom;
+    timeline.destroy();
+
+    expect(() => {
+      leftContainer.dispatchEvent(new window.Event("scroll"));
+      rightContainer.dispatchEvent(new window.Event("scroll"));
+    }).not.toThrow();
+  });
+
+  it("should remove its DOM event listeners on destroy", function ({ expect }) {
+    const divPrototype = Object.getPrototypeOf(document.createElement("div"));
+    const add = vi.spyOn(divPrototype, "addEventListener");
+    const timeline = new Timeline(document.createElement("div"), [], {});
+    timeline.addCustomTime(new Date(), "bar");
+    timeline.setCustomTimeMarker("title", "bar", true);
+    const calls = add.mock.calls.slice();
+    add.mockRestore();
+
+    // Hammer removes its own pointer listeners.
+    const signals = calls
+      .filter(([, listener]) => listener.name.startsWith("bound "))
+      .map(([, , options]) => options?.signal);
+    expect(signals.length).toBeGreaterThan(0);
+    expect(signals.every((signal) => signal?.aborted === false)).toBe(true);
+
+    timeline.destroy();
+    expect(signals.every((signal) => signal.aborted)).toBe(true);
   });
 
   describe("range drag termination", function () {
