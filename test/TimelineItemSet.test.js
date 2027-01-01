@@ -298,6 +298,33 @@ describe("Timeline ItemSet", function () {
       return { items, itemset };
     }
 
+    it("should deselect a cluster when zooming in splits it", function ({
+      expect,
+    }) {
+      const { itemset } = createClusteredItemSet(expect);
+      const [cluster] = itemset.clusters;
+      const selections = [];
+      itemset.body.emitter.emit = (name, properties) => {
+        if (name === "select") {
+          expect(itemset.getItemById(cluster.id)).toBeUndefined();
+          selections.push(properties);
+        }
+      };
+      itemset.setSelection([cluster.id, 1]);
+      const calls = clusterTemplateCalls;
+
+      // Increase the scale until the two items are shown separately.
+      itemset.body.domProps.center.width = 1200;
+      itemset.redraw();
+      expect(itemset.getSelection()).toEqual([1]);
+      expect(clusterTemplateCalls).toBe(calls);
+
+      itemset.body.domProps.center.width = 900;
+      itemset.redraw();
+      expect(itemset.clusters[0].selected).toBe(false);
+      expect(selections).toEqual([{ items: [1], event: null }]);
+    });
+
     it("should redraw the cluster", function ({ expect }) {
       const { items, itemset } = createClusteredItemSet(expect);
 

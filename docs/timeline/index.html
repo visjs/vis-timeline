@@ -2709,8 +2709,9 @@ timeline.on('contextmenu', function (props) {
           <td>
             Fired after the user selects or deselects items by tapping or
             holding them. When a user taps an already selected item, the select
-            event is fired again. Not fired when the method
-            <code>setSelection</code>is executed.
+            event is fired again. If zooming splits a selected cluster, the
+            cluster is deselected and <code>event</code> is <code>null</code>.
+            Not fired when the method <code>setSelection</code> is executed.
           </td>
         </tr>
 
