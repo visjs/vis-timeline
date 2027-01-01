@@ -235,6 +235,21 @@ describe("TimeStep", function () {
   });
 
   describe("snap", function () {
+    it.for([-260000, 260000])(
+      "should keep the original date when snapping year %s exceeds the Date range",
+      function (year, { expect }) {
+        const start = new Date(-265000, 0, 1);
+        const end = new Date(265000, 0, 1);
+        const timestep = new TimeStep(start, end, (end - start) / 10);
+        expect(timestep.scale).toBe("year");
+        expect(timestep.step).toBe(100000);
+
+        const date = new Date(year, 0, 1, 12, 30);
+        const snapped = TimeStep.snap(date, timestep.scale, timestep.step);
+        expect(snapped.valueOf()).toBe(date.valueOf());
+      },
+    );
+
     it.for([
       {
         date: "2023-02-10T10:00:00",
