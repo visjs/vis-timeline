@@ -1,5 +1,13 @@
 import { DataSet } from "vis-data/esnext";
-import { afterAll, beforeAll, describe, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  it,
+  vi,
+} from "vitest";
 
 import Graph2d from "../lib/timeline/Graph2d.js";
 import Timeline from "../lib/timeline/Timeline.js";
@@ -65,6 +73,111 @@ describe("Timeline", function () {
     expect(timeline.getWindow()).toEqual({
       start: new Date(2020, 0, 8),
       end: new Date(2020, 0, 12),
+    });
+  });
+
+  describe("getItemRange()", function () {
+    const hour = 1000 * 60 * 60;
+    const now = Date.now();
+
+    // happy-dom has no layout and a timeline without a size is not drawn
+    const layout = { offsetWidth: 900, offsetHeight: 400 };
+
+    beforeEach(function () {
+      vi.useFakeTimers({ toFake: ["requestAnimationFrame"] });
+      for (const [name, size] of Object.entries(layout)) {
+        Object.defineProperty(window.HTMLDivElement.prototype, name, {
+          configurable: true,
+          get() {
+            return this.classList.contains("vis-timeline") ? size : 0;
+          },
+        });
+      }
+    });
+
+    afterEach(function () {
+      vi.useRealTimers();
+      for (const name of Object.keys(layout)) {
+        delete window.HTMLDivElement.prototype[name];
+      }
+    });
+
+    function buildTimeline(type, options) {
+      const duration = ["range", "background"].includes(type) ? hour : 0;
+      function buildItem(id, start) {
+        return {
+          id,
+          content: id,
+          start,
+          end: duration ? start + duration : undefined,
+          type,
+        };
+      }
+      const timeline = new Timeline(
+        document.createElement("div"),
+        [
+          buildItem("past", now - 30 * 24 * hour),
+          buildItem("near", now + 24 * hour),
+          buildItem("future", now + 30 * 24 * hour),
+        ],
+        { autoResize: false, ...options },
+      );
+      vi.runAllTimers();
+      return timeline;
+    }
+
+    function getDrawnItems(timeline) {
+      return Array.from(
+        timeline.dom.root.querySelectorAll(".vis-item-content"),
+        (content) => content.textContent,
+      ).toSorted();
+    }
+
+    it.for(["box", "point", "range", "background"])(
+      "should not leave %s items outside the window in the DOM",
+      function (type, { expect }) {
+        const timeline = buildTimeline(type, {
+          start: now,
+          end: now + 48 * hour,
+        });
+        expect(getDrawnItems(timeline)).toEqual(["near"]);
+
+        const { min, max } = timeline.getItemRange();
+        expect(min.valueOf()).toBeLessThanOrEqual(now - 30 * 24 * hour);
+        expect(max.valueOf()).toBeGreaterThanOrEqual(now + 30 * 24 * hour);
+        expect(getDrawnItems(timeline)).toEqual(["near"]);
+      },
+    );
+
+    it("should not leave items before the start option in the DOM", function ({
+      expect,
+    }) {
+      const timeline = buildTimeline("box", { start: now });
+      timeline.redraw();
+      vi.runAllTimers();
+      expect(getDrawnItems(timeline)).toEqual(["future", "near"]);
+    });
+
+    it("should draw all items in the right place after the first fit", function ({
+      expect,
+    }) {
+      const timeline = new Timeline(document.createElement("div"), null, {
+        autoResize: false,
+      });
+      vi.runAllTimers();
+      timeline.setItems(
+        [-30, 1, 30].map((day) => ({
+          id: day,
+          content: `day ${day}`,
+          start: now + day * 24 * hour,
+        })),
+      );
+      vi.runAllTimers();
+
+      for (const item of Object.values(timeline.itemSet.items)) {
+        expect(item.displayed, `${item.id} is not drawn`).toBe(true);
+        expect(item.left).toBe(timeline._toScreen(item.data.start));
+      }
     });
   });
 
