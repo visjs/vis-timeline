@@ -1,6 +1,7 @@
 <!doctype html>
 <html>
   <head>
+    <meta charset="utf-8" />
     <title>Timeline | other | Custom Localization</title>
 
     <style type="text/css">
@@ -32,6 +33,7 @@
         <option value="sq">hy</option>
         <option value="ar">ar</option>
       </select>
+      <label><input type="checkbox" id="past" /> Show year −44</label>
     </p>
 
     <div id="visualization"></div>
@@ -82,14 +84,43 @@
 
       timeline.setCustomTime(new Date(new Date().valueOf() + DAY));
 
-      // update the locale when changing the select box value
       var select = document.getElementById("locale");
-      select.onchange = function () {
+      var past = document.getElementById("past");
+
+      function updateLocale() {
+        var arabic = past.checked && select.value === "ar";
+        // A left-to-right isolate puts the minus sign on the left.
+        var year = arabic ? "\u2066Y\u2069" : "YYYY";
+        // A right-to-left mark keeps the Arabic month on the right.
+        var monthYear = "MMMM " + year + (arabic ? "\u200F" : "");
         timeline.setOptions({
-          locale: this.value,
+          locale: select.value,
+          format: {
+            minorLabels: { year: year },
+            majorLabels: {
+              hour: past.checked ? "ddd D " + monthYear : "ddd D MMMM",
+              weekday: monthYear,
+              day: monthYear,
+              week: monthYear,
+              month: year,
+            },
+          },
         });
+      }
+
+      select.onchange = updateLocale;
+      updateLocale();
+
+      past.onchange = function () {
+        updateLocale();
+        if (this.checked) {
+          timeline.setWindow(new Date(-44, 0, 27), new Date(-44, 1, 5), {
+            animation: false,
+          });
+        } else {
+          timeline.fit({ animation: false });
+        }
       };
-      select.onchange();
     </script>
   </body>
 </html>
