@@ -251,6 +251,22 @@ describe("TimeStep", function () {
     );
 
     it.for([
+      ["minute", 10, "10:02:29.999", "10:00:00.000"],
+      ["minute", 10, "10:02:30.000", "10:05:00.000"],
+      ["minute", 15, "10:57:45.000", "11:00:00.000"],
+      ["second", 15, "10:00:02.499", "10:00:00.000"],
+      ["second", 15, "10:00:02.500", "10:00:05.000"],
+      ["second", 10, "10:00:57.750", "10:01:00.000"],
+    ])(
+      "snaps to the nearest five units on the %s scale (step %i) at %s",
+      function ([scale, step, time, expected], { expect }) {
+        const date = new Date(`2024-01-01T${time}`);
+        const snapped = TimeStep.snap(date, scale, step);
+        expect(snapped.format("HH:mm:ss.SSS")).toBe(expected);
+      },
+    );
+
+    it.for([
       {
         date: "2023-02-10T10:00:00",
         step: 1,
