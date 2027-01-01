@@ -102,6 +102,124 @@ describe("Timeline", function () {
     expect(signals.every((signal) => signal.aborted)).toBe(true);
   });
 
+  describe("range drag termination", function () {
+    const cases = [
+      { name: "pan end", event: "panend", finalEvent: true },
+      { name: "pan cancellation", event: "pancancel", finalEvent: true },
+      { name: "move disabled during drag", event: "panend", disableMove: true },
+      { name: "pinch blocks dragging", event: "panend", blockDrag: true },
+    ];
+
+    it.for(cases)(
+      "should release the range after $name",
+      async function (scenario, { expect }) {
+        const timeline = new Timeline(document.createElement("div"), []);
+        const range = timeline.range;
+        try {
+          range.props.touch.allowDragging = true;
+          range.body.util.toTime = () => new Date(range.start);
+          timeline.timelineListeners.panstart({
+            type: "panstart",
+            target: timeline.dom.centerContainer,
+            center: { x: 0, y: 0 },
+          });
+          expect(range.props.touch.dragging).toBe(true);
+          expect(timeline.dom.root.style.cursor).toBe("move");
+
+          const events = [];
+          timeline.on("rangechanged", (event) => events.push(event));
+          if (scenario.disableMove) timeline.setOptions({ moveable: false });
+          if (scenario.blockDrag) range.props.touch.allowDragging = false;
+          timeline.timelineListeners[scenario.event]?.({
+            type: scenario.event,
+            target: timeline.dom.centerContainer,
+          });
+
+          expect(range.props.touch.dragging).toBe(false);
+          expect(timeline.dom.root.style.cursor).toBe("auto");
+          expect(events.length).toBe(scenario.finalEvent ? 1 : 0);
+          if (scenario.finalEvent)
+            expect(events[0].event.type).toBe(scenario.event);
+
+          const start = new Date(2020, 0, 1);
+          const end = new Date(2020, 0, 8);
+          await new Promise((resolve) => {
+            timeline.setWindow(
+              start,
+              end,
+              { animation: { duration: 10 } },
+              resolve,
+            );
+          });
+          expect(timeline.getWindow()).toEqual({ start, end });
+        } finally {
+          timeline.destroy();
+        }
+      },
+    );
+
+    it("should release an interrupted range drag when clickToUse deactivates", async function ({
+      expect,
+    }) {
+      const timeline = new Timeline(document.createElement("div"), [], {
+        clickToUse: true,
+      });
+      const range = timeline.range;
+      try {
+        timeline.activator.activate();
+        range.props.touch.allowDragging = true;
+        range.body.util.toTime = () => new Date(range.start);
+        timeline.timelineListeners.panstart({
+          type: "panstart",
+          target: timeline.dom.centerContainer,
+          center: { x: 0, y: 0 },
+        });
+        expect(range.props.touch.dragging).toBe(true);
+        expect(timeline.dom.root.style.cursor).toBe("move");
+
+        const events = [];
+        timeline.on("rangechanged", (event) => events.push(event));
+        timeline.activator.deactivate();
+        expect(timeline.isActive()).toBe(false);
+
+        timeline.timelineListeners.panend({
+          type: "panend",
+          target: timeline.dom.centerContainer,
+        });
+        expect(range.props.touch.dragging).toBe(false);
+        expect(timeline.dom.root.style.cursor).toBe("auto");
+        expect(events.length).toBe(0);
+
+        timeline.activator.activate();
+        const before = timeline.getWindow();
+        await new Promise((resolve) => {
+          timeline.zoomIn(0.5, { animation: { duration: 10 } }, resolve);
+        });
+        const after = timeline.getWindow();
+        expect(after.end - after.start).toBeLessThan(before.end - before.start);
+      } finally {
+        timeline.destroy();
+      }
+    });
+
+    it("should not change the cursor when clickToUse deactivates without a range drag", function ({
+      expect,
+    }) {
+      const timeline = new Timeline(document.createElement("div"), [], {
+        clickToUse: true,
+      });
+      try {
+        timeline.activator.activate();
+        timeline.dom.root.style.cursor = "crosshair";
+        timeline.activator.deactivate();
+        expect(timeline.dom.root.style.cursor).toBe("crosshair");
+        expect(timeline.range.props.touch.dragging).toBeFalsy();
+      } finally {
+        timeline.destroy();
+      }
+    });
+  });
+
   describe("xss option", function () {
     const content = '<a href="#" onclick="alert(1)">link</a>';
 
