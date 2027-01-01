@@ -1576,10 +1576,13 @@ function groupOrderSwap(fromGroup: Object, toGroup: Object, groups: DataSet)</pr
           <td>number or null</td>
           <td><code>1</code></td>
           <td>
-            Overlapped items will be not grouped until the number of items is
-            within maxItems. The default value of <code>maxItems</code> is
-            <code>1</code>, it means that each two overlapped items will be
-            clustered.
+            Clustering is applied when the number of eligible nearby items,
+            including the item itself, exceeds <code>maxItems</code>. The
+            current zoom level and the distances between item centers determine
+            which items are nearby. <code>cluster.clusterCriteria</code> can
+            further restrict which items are grouped together. The default value
+            of <code>1</code> does not guarantee that every pair of overlapping
+            items will be clustered.
           </td>
         </tr>
         <tr parent="cluster" class="hidden">
