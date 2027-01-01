@@ -71,6 +71,7 @@ describe("Timeline ItemSet", function () {
         on: function () {
           return {};
         },
+        off: function () {},
         emit: function () {},
       },
       util: {},
@@ -361,6 +362,110 @@ describe("Timeline ItemSet", function () {
       height = 40;
       itemset.redraw();
       expect([cluster.width, cluster.height]).toEqual([50, 40]);
+    });
+  });
+
+  describe("selecting with the shift key", function () {
+    const at = (ms) => new Date(internals.testrange.start + ms);
+
+    /**
+     * Create an item set with two clusters (1, 2 and 5, 6) and the items 3, 4
+     * in between, then click on the given elements with the shift key pressed.
+     * @param {Function} expect
+     * @param {object} options
+     * @param {Array.<Function>} getClicked - Get what to click on.
+     * @returns {Array} The ids of the selected items, clusters are replaced by
+     * the ids of the items they consist of.
+     */
+    const shiftClick = (expect, options, ...getClicked) => {
+      const body = getBasicBody();
+      body.domProps.center.width = 500;
+      body.range = internals.testrange;
+      body.util.toScreen = (time) => time - internals.testrange.start;
+      const itemset = new ItemSet(body, {
+        cluster: { maxItems: 1 },
+        multiselect: true,
+        ...options,
+      });
+      itemset.setGroups(new DataSet([{ id: "a" }, { id: "b" }]));
+      itemset.setItems(
+        new DataSet([
+          { id: 1, group: "a", content: "1", type: "point", start: at(100) },
+          { id: 2, group: "a", content: "2", type: "point", start: at(101) },
+          { id: 3, group: "a", content: "3", type: "point", start: at(400) },
+          { id: 4, group: "b", content: "4", type: "point", start: at(500) },
+          { id: 5, group: "b", content: "5", type: "point", start: at(800) },
+          { id: 6, group: "b", content: "6", type: "point", start: at(801) },
+        ]),
+      );
+      itemset.redraw();
+      expect(itemset.clusters.length).toBe(2);
+
+      for (const getItem of getClicked) {
+        itemset._onSelectItem({
+          srcEvent: { shiftKey: true },
+          target: { "vis-item": getItem(itemset) },
+        });
+      }
+
+      return itemset
+        .getSelection()
+        .map((id) => itemset.getItemById(id))
+        .map((item) =>
+          item.isCluster ? item.data.items.map(({ id }) => id) : item.id,
+        );
+    };
+
+    const item = (id) => (itemset) => itemset.items[id];
+    const clusterOf = (id) => (itemset) => itemset.items[id].cluster;
+
+    it("should select the cluster and the items in it", function ({ expect }) {
+      expect(shiftClick(expect, {}, clusterOf(1))).toEqual([[1, 2], 1, 2]);
+    });
+
+    it("should not select the cluster twice", function ({ expect }) {
+      expect(shiftClick(expect, {}, clusterOf(1), clusterOf(1))).toEqual([
+        [1, 2],
+        1,
+        2,
+      ]);
+    });
+
+    it("should select everything between an item and a cluster", function ({
+      expect,
+    }) {
+      expect(shiftClick(expect, {}, item(3), clusterOf(5))).toEqual([
+        [5, 6],
+        3,
+        4,
+        5,
+        6,
+      ]);
+    });
+
+    it("should select everything between a cluster and an item", function ({
+      expect,
+    }) {
+      expect(shiftClick(expect, {}, clusterOf(1), item(4))).toEqual([
+        [1, 2],
+        1,
+        2,
+        3,
+        4,
+      ]);
+    });
+
+    it("should stay in the group with multiselectPerGroup", function ({
+      expect,
+    }) {
+      const options = { multiselectPerGroup: true };
+      expect(shiftClick(expect, options, item(3), clusterOf(1))).toEqual([
+        [1, 2],
+        1,
+        2,
+        3,
+      ]);
+      expect(shiftClick(expect, options, item(3), clusterOf(5))).toEqual([3]);
     });
   });
 });
