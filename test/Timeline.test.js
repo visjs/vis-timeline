@@ -103,6 +103,74 @@ describe("Timeline", function () {
     expect(signals.every((signal) => signal.aborted)).toBe(true);
   });
 
+  describe("pointer input on editable elements", function () {
+    const cases = [
+      { name: "an input", html: "<input>", editable: true },
+      { name: "a textarea", html: "<textarea></textarea>", editable: true },
+      { name: "a select", html: "<select></select>", editable: true },
+      { name: "text", html: "<span>text</span>", editable: false },
+    ];
+
+    function press(html, pointerType) {
+      const content = document.createElement("div");
+      content.innerHTML = html;
+      const container = document.createElement("div");
+      document.body.appendChild(container);
+      const timeline = new Timeline(
+        container,
+        [],
+        [{ id: 1, content: "group" }],
+        { start: new Date(2020, 0, 1), end: new Date(2020, 0, 5) },
+      );
+      timeline.dom.center.appendChild(content);
+
+      const target = content.firstChild;
+      const fire = (type, clientX) => {
+        const event = new PointerEvent(type, {
+          bubbles: true,
+          button: 0,
+          buttons: type === "pointerup" ? 0 : 1,
+          cancelable: true,
+          clientX,
+          clientY: 0,
+          pointerId: 1,
+          pointerType,
+        });
+        target.dispatchEvent(event);
+        return event;
+      };
+      const panstart = vi.fn();
+      timeline.on("panstart", panstart);
+      const { defaultPrevented } = fire("pointerdown", 0);
+      fire("pointermove", 50);
+      fire("pointerup", 50);
+
+      timeline.destroy();
+      container.remove();
+      return { defaultPrevented, panned: panstart.mock.calls.length > 0 };
+    }
+
+    it.for(cases)(
+      "should handle the mouse on $name",
+      function ({ html, editable }, { expect }) {
+        expect(press(html, "mouse")).toEqual({
+          defaultPrevented: !editable,
+          panned: !editable,
+        });
+      },
+    );
+
+    it.for(cases)(
+      "should pan by touch on $name",
+      function ({ html, editable }, { expect }) {
+        expect(press(html, "touch")).toEqual({
+          defaultPrevented: !editable,
+          panned: true,
+        });
+      },
+    );
+  });
+
   describe("range drag termination", function () {
     const cases = [
       { name: "pan end", event: "panend", finalEvent: true },
